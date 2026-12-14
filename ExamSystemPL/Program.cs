@@ -1,5 +1,4 @@
-
-using ExamSystemDAL.Contexts;
+using ExamSystemDAL.Data.Contexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.Options;
@@ -17,7 +16,7 @@ namespace ExamSystemPL
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 
             }
-            )
+            );
             // Add services to the container.
 
             builder.Services.AddControllers();
