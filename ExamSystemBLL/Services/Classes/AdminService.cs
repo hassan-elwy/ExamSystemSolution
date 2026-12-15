@@ -36,6 +36,6 @@ namespace ExamSystemBLL.Services.Classes
 
         }
    
-        public async Task<bool> CreateExam()
+        public async Task<bool> CreateExam() {  return true; }
     }
 }

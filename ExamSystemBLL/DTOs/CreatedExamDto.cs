@@ -8,9 +8,11 @@ namespace ExamSystemBLL.DTOs
 {
     internal class CreatedExamDto
     {
-        string title;
-        string description;
+        string Title=null!;
+        string? Description;
 
-        int 
+        int DurationInMinutes;
+
+        decimal passingPercentage;
     }
 }

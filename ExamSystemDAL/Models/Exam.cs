@@ -17,13 +17,14 @@ namespace ExamSystemDAL.Models
 
         [MaxLength(300)]
 
-        public string Description { get; set; } = null!;
+        public string? Description { get; set; } 
 
         [Range(0,100)]
         public decimal PassingPercentage { get; set; }
 
         public bool IsPublished { get; set;}
 
+        public int DurationInMinutes { get; set; }
        
 
         //Navigation

@@ -51,7 +51,7 @@ namespace ExamSystemDAL.Migrations
                     b.HasIndex("ExamAttemptId", "QuestionId")
                         .IsUnique();
 
-                    b.ToTable("Attemptanswers", (string)null);
+                    b.ToTable("Attemptanswers");
                 });
 
             modelBuilder.Entity("ExamSystemDAL.Models.Choice", b =>
@@ -76,7 +76,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("QuestionId");
 
-                    b.ToTable("Choices", (string)null);
+                    b.ToTable("Choices");
                 });
 
             modelBuilder.Entity("ExamSystemDAL.Models.Exam", b =>
@@ -96,9 +96,11 @@ namespace ExamSystemDAL.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("DurationInMinutes")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
@@ -115,9 +117,11 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("CreatorID");
 
-                    b.ToTable("Exams", null, t =>
+                    b.ToTable("Exams", t =>
                         {
                             t.HasCheckConstraint("ChecKPassingPercentage", "PassingPercentage BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CheckDuration", "DurationInMinutes > 0 ");
                         });
                 });
 
@@ -162,7 +166,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("ExamAttempts", null, t =>
+                    b.ToTable("ExamAttempts", t =>
                         {
                             t.HasCheckConstraint("CheckExamsAttemptPercentage", "Percentage BETWEEN 0 AND 100");
 
@@ -195,7 +199,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("ExamId");
 
-                    b.ToTable("Questions", null, t =>
+                    b.ToTable("Questions", t =>
                         {
                             t.HasCheckConstraint("CheckMarks", "marks >= 0");
                         });
@@ -239,7 +243,7 @@ namespace ExamSystemDAL.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users", null, t =>
+                    b.ToTable("Users", t =>
                         {
                             t.HasCheckConstraint("CheckEmail", "Email like '_%@_%._%'  ");
                         });

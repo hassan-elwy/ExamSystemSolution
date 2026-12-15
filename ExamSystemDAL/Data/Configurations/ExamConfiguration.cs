@@ -14,12 +14,17 @@ namespace ExamSystemDAL.Data.Configurations
         public void Configure(EntityTypeBuilder<Exam> builder)
         {
 
+
             builder.HasOne(Ex => Ex.Creator).WithMany(U => U.AssignedExams).HasForeignKey(Ex => Ex.CreatorID);
 
             builder.Property(x => x.CreatedAt).HasDefaultValueSql("GetDate()");
 
-            builder.ToTable(t => 
-                t.HasCheckConstraint("ChecKPassingPercentage", "PassingPercentage BETWEEN 0 AND 100")
+            builder.ToTable(t =>
+            {
+
+                t.HasCheckConstraint("ChecKPassingPercentage", "PassingPercentage BETWEEN 0 AND 100");
+                t.HasCheckConstraint("CheckDuration", "DurationInMinutes > 0 ");
+            }
             );
 
         }
