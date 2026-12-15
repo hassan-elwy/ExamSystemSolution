@@ -24,6 +24,7 @@ namespace ExamSystemDAL.Models
 
         public bool IsPublished { get; set;}
 
+       
 
         //Navigation
 
