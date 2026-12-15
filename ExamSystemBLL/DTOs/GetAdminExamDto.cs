@@ -8,12 +8,12 @@ namespace ExamSystemBLL.DTOs
 {
     public class GetAdminExamDTo
     {
-        public int id;
-        public string Title = null!;
-        public string? Description;
+        public int id { get; set; }
+        public string Title {  get; set; }
+        public string? Description { get; set; }
 
-        public int DurationInMinutes;
+        public int DurationInMinutes {  get; set; }
 
-        public decimal passingPercentage;
+        public decimal passingPercentage { get; set; }
     }
 }

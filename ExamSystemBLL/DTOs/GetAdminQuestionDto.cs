@@ -9,7 +9,7 @@ namespace ExamSystemBLL.DTOs
 {
     public class GetAdminQuestionDto
     {
-        public int id;
+        public int id {  get; set; }
         public int ExamId { get; set; }
         public string QuestionText { get; set; } = null!;
 

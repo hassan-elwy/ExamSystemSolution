@@ -10,7 +10,11 @@ namespace ExamSystemDAL.Reposatory.interfaces
     public interface IUnitOfWork
     {
         public IGenericReposatory<TModel> GetReposatory<TModel>() where TModel : BaseEntity, new();
+        public IExamReposatory GetEaxmReposatory();
+
+
         public bool SaveChanges();
+
 
     }
 }

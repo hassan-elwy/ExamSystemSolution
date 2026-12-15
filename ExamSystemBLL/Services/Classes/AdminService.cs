@@ -1,10 +1,12 @@
 ﻿using ExamSystemBLL.DTOs;
 using ExamSystemBLL.Services.Interfaces;
 using ExamSystemDAL.Models;
+using ExamSystemDAL.Reposatory.Classes;
 using ExamSystemDAL.Reposatory.interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -65,15 +67,17 @@ namespace ExamSystemBLL.Services.Classes
 
         public async Task<List<GetAdminQuestionDto>?>GetExamQuestions(int examId)
         {
-            var Exam=await _uof.GetReposatory<Exam>().GetById(examId);
-
-            if (Exam is null)
+            var ExamList = await _uof.GetEaxmReposatory().GetFullExam();
+            
+            if (ExamList is null || !ExamList.Any())
             { return null;}
 
 
-            var ExamQuestions=Exam.Questions.ToList();
 
-            if(ExamQuestions.Any())
+            var ExamQuestions = ExamList.FirstOrDefault(el => el.Id == examId)?.Questions;
+
+            
+            if(ExamQuestions is not null && ExamQuestions.Any())
             {
                 return ExamQuestions.Select(exq => new GetAdminQuestionDto()
                 {

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -21,9 +22,14 @@ namespace ExamSystemDAL.Reposatory.Classes
            
         }
 
-        public async Task<List<TModel> > GetAll ()
+        public async Task<List<TModel> > GetAll (Expression<Func<TModel,bool>>? Condition=null)
         {
+            if(Condition == null)
             return await _context.Set<TModel>().ToListAsync();
+            else
+            return await _context.Set<TModel>().Where(Condition).ToListAsync();
+
+               
         }
 
         public async Task<TModel?> GetById(int id)

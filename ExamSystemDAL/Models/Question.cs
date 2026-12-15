@@ -25,7 +25,7 @@ namespace ExamSystemDAL.Models
 
 
         //-----------------//
-        public ICollection<AttemptAnswer>? AttemptAnswers { get; set; }
+        public ICollection<AttemptAnswer> AttemptAnswers { get; set; } = new List<AttemptAnswer>();
 
         //-----------------//
 

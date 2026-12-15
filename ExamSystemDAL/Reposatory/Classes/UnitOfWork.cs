@@ -33,6 +33,14 @@ namespace ExamSystemDAL.Reposatory.Classes
             }
         }
 
+        public IExamReposatory GetEaxmReposatory()
+        {
+            
+                var NewRepo = new ExamReposatory(_context);
+                return NewRepo; 
+            
+        }
+
         public bool SaveChanges()
         {
             return _context.SaveChanges()>0;
