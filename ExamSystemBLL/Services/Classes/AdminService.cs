@@ -36,6 +36,60 @@ namespace ExamSystemBLL.Services.Classes
 
         }
    
-        public async Task<bool> CreateExam() {  return true; }
+        public async Task<bool> CreateExam(CreatedExamDto createdExam) //to be continued (after Authentication)
+        {
+            var repo=await _uof.GetReposatory<Exam>().GetAll(); 
+            
+            
+           
+            return true; 
+        }
+   
+        public async Task<List<GetAdminExamDTo>?> GetAdminExams()//(we get all exams,we will need to specify according to Creator after auth)
+        {   
+            var exams=await _uof.GetReposatory<Exam>().GetAll();
+           
+            if(exams.Any())
+            {
+                return exams.Select(ex=>new GetAdminExamDTo()
+                {id=ex.Id,Title=ex.Title,Description=ex.Description,DurationInMinutes=ex.DurationInMinutes,passingPercentage=ex.PassingPercentage }
+                ).ToList();
+            }
+            else
+            {
+                return null;
+            }
+            
+
+        }
+
+        public async Task<List<GetAdminQuestionDto>?>GetExamQuestions(int examId)
+        {
+            var Exam=await _uof.GetReposatory<Exam>().GetById(examId);
+
+            if (Exam is null)
+            { return null;}
+
+
+            var ExamQuestions=Exam.Questions.ToList();
+
+            if(ExamQuestions.Any())
+            {
+                return ExamQuestions.Select(exq => new GetAdminQuestionDto()
+                {
+                    ExamId = examId,
+                    id = exq.Id,
+                    QuestionText = exq.QuestionText,
+                    Marks = exq.Marks,
+                    DisplayOrder = exq.DisplayOrder,
+                    Choices = exq.Choices.Select(ch => new GetAdminChoiceDto()
+                    {id=ch.Id,ChoiceText=ch.ChoiceText,IsCorrect=ch.IsCorrect }).ToList()
+
+                }).ToList();
+            }
+            else { return null; }
+            
+        }
+    
     }
 }

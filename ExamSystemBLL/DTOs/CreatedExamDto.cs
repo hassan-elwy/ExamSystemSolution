@@ -6,13 +6,13 @@ using System.Threading.Tasks;
 
 namespace ExamSystemBLL.DTOs
 {
-    internal class CreatedExamDto
+    public class CreatedExamDto//to be continued (after Authentication)
     {
-        string Title=null!;
-        string? Description;
+       public string Title=null!;
+       public string? Description;
 
-        int DurationInMinutes;
+       public int DurationInMinutes;
 
-        decimal passingPercentage;
+       public decimal passingPercentage;
     }
 }

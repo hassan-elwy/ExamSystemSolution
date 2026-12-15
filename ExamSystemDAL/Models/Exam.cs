@@ -35,7 +35,7 @@ namespace ExamSystemDAL.Models
 
 
         //------------//
-        public ICollection<Question> Questions { get; set; } = new List<Question>();
+        public ICollection<Question>? Questions { get; set; } = new List<Question>();
 
 
         public ICollection<ExamAttempt>?ExamAttempts { get; set; } 

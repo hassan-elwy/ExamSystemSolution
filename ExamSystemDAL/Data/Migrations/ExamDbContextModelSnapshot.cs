@@ -51,7 +51,7 @@ namespace ExamSystemDAL.Migrations
                     b.HasIndex("ExamAttemptId", "QuestionId")
                         .IsUnique();
 
-                    b.ToTable("Attemptanswers");
+                    b.ToTable("Attemptanswers", (string)null);
                 });
 
             modelBuilder.Entity("ExamSystemDAL.Models.Choice", b =>
@@ -76,7 +76,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("QuestionId");
 
-                    b.ToTable("Choices");
+                    b.ToTable("Choices", (string)null);
                 });
 
             modelBuilder.Entity("ExamSystemDAL.Models.Exam", b =>
@@ -117,7 +117,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("CreatorID");
 
-                    b.ToTable("Exams", t =>
+                    b.ToTable("Exams", null, t =>
                         {
                             t.HasCheckConstraint("ChecKPassingPercentage", "PassingPercentage BETWEEN 0 AND 100");
 
@@ -166,7 +166,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("ExamAttempts", t =>
+                    b.ToTable("ExamAttempts", null, t =>
                         {
                             t.HasCheckConstraint("CheckExamsAttemptPercentage", "Percentage BETWEEN 0 AND 100");
 
@@ -199,7 +199,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("ExamId");
 
-                    b.ToTable("Questions", t =>
+                    b.ToTable("Questions", null, t =>
                         {
                             t.HasCheckConstraint("CheckMarks", "marks >= 0");
                         });
@@ -243,7 +243,7 @@ namespace ExamSystemDAL.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users", t =>
+                    b.ToTable("Users", null, t =>
                         {
                             t.HasCheckConstraint("CheckEmail", "Email like '_%@_%._%'  ");
                         });
