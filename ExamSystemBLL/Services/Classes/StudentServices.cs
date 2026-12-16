@@ -8,7 +8,10 @@ namespace ExamSystemBLL.Services.Classes
 {
     internal class StudentServices
     {
-
+        public StudentServices() 
+        { 
+            
+        }
        
     }
 }

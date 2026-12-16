@@ -1,4 +1,6 @@
 ﻿using ExamSystemDAL.Models;
+using ExamSystemDAL.Models.IdentityModule;
+using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +16,7 @@ namespace ExamSystemDAL.Reposatory.interfaces
 
 
         public bool SaveChanges();
+        public UserManager<Appuser> GetUserManager();
 
 
     }

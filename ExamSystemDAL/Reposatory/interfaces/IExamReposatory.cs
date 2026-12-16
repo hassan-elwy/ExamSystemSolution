@@ -9,6 +9,6 @@ namespace ExamSystemDAL.Reposatory.interfaces
 {
     public interface IExamReposatory
     {
-        public  Task<List<Exam>?> GetFullExam();
+        public  Task<List<Exam>> GetFullExam();
     }
 }

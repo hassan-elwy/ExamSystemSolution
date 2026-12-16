@@ -1,6 +1,10 @@
-﻿using ExamSystemBLL.DTOs;
+﻿using Azure.Core;
+using ExamSystemBLL.DTOs;
+using ExamSystemBLL.DTOs.AdminExamDtos;
+using ExamSystemBLL.DTOs.IdentityDtos.UserDtos;
 using ExamSystemBLL.Services.Interfaces;
 using ExamSystemDAL.Models;
+using ExamSystemDAL.Models.IdentityModule;
 using ExamSystemDAL.Reposatory.Classes;
 using ExamSystemDAL.Reposatory.interfaces;
 using System;
@@ -21,7 +25,7 @@ namespace ExamSystemBLL.Services.Classes
             _uof = uof;
         }
 
-        public async Task<List<RegisteredStudentDto>?> GetRegisteredStudents()
+        public async Task<List<RegisteredStudentDto>> GetRegisteredStudents()
         {
             var Users =await _uof.GetReposatory<User>().GetAll();
             Users = Users.Where(x => x.Role == ExamSystemDAL.Models.enums.Roles.User).ToList();
@@ -34,21 +38,41 @@ namespace ExamSystemBLL.Services.Classes
                 { id = U.Id ,firstName=U.FirstName,lastName=U.LastName,CreatedAt=U.CreatedAt,email=U.Email}
                 ).ToList();
             }
-            else { return null; }
+            else { return new(); }
 
         }
    
-        public async Task<bool> CreateExam(CreatedExamDto createdExam) //to be continued (after Authentication)
+        public async Task<bool>CreateExam(CreatedExamDto createdExam,AuthenticatedUserDTO CurrentUser) //to be continued (after Authentication)
         {
-            var repo=await _uof.GetReposatory<Exam>().GetAll(); 
             
-            
-           
-            return true; 
+            var isUserValid = await CheckUser(CurrentUser);
+          
+            if (!isUserValid)
+            { return false; }
+
+            Exam exam = new Exam()
+            {
+                Title = createdExam.Title,
+                Description = createdExam.Description,
+                DurationInMinutes = createdExam.DurationInMinutes,
+                PassingPercentage = createdExam.passingPercentage,
+                CreatorID=CurrentUser.userId,
+            };
+
+            _uof.GetReposatory<Exam>().Add(exam);
+            bool isSaved =  _uof.SaveChanges();
+
+            if (isSaved)
+                return true;
+            else
+            { return false; }
         }
-   
-        public async Task<List<GetAdminExamDTo>?> GetAdminExams()//(we get all exams,we will need to specify according to Creator after auth)
-        {   
+        
+        public async Task<bool>AddQuestionToExam()
+
+        public async Task<List<GetAdminExamDTo>> GetAdminExams()//(we get all exams,we will need to specify according to Creator after auth)
+        { 
+            
             var exams=await _uof.GetReposatory<Exam>().GetAll();
            
             if(exams.Any())
@@ -59,18 +83,18 @@ namespace ExamSystemBLL.Services.Classes
             }
             else
             {
-                return null;
+                return new();
             }
             
 
         }
 
-        public async Task<List<GetAdminQuestionDto>?>GetExamQuestions(int examId)
+        public async Task<List<GetAdminQuestionDto>>GetExamQuestions(int examId)
         {
             var ExamList = await _uof.GetEaxmReposatory().GetFullExam();
             
             if (ExamList is null || !ExamList.Any())
-            { return null;}
+            { return new();}
 
 
 
@@ -89,10 +113,22 @@ namespace ExamSystemBLL.Services.Classes
                     Choices = exq.Choices.Select(ch => new GetAdminChoiceDto()
                     {id=ch.Id,ChoiceText=ch.ChoiceText,IsCorrect=ch.IsCorrect }).ToList()
 
+
                 }).ToList();
             }
-            else { return null; }
+            else { return new(); }
             
+        }
+
+
+        private async Task<bool>CheckUser(AuthenticatedUserDTO curentUser)
+        {
+            var DomainUser = await _uof.GetReposatory<User>().GetById(curentUser.userId);
+
+            if (DomainUser is null)
+                return false;
+
+            return DomainUser.Email.Trim().ToLower()== curentUser.Email.Trim().ToLower();
         }
     
     }

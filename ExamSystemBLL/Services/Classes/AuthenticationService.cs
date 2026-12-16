@@ -1,0 +1,137 @@
+﻿using ExamSystemBLL.DTOs.IdentityDtos.UserDtos;
+using ExamSystemBLL.Services.Interfaces;
+using ExamSystemDAL.Models;
+using ExamSystemDAL.Models.IdentityModule;
+using ExamSystemDAL.Reposatory.Classes;
+using ExamSystemDAL.Reposatory.interfaces;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
+using System;
+using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
+using System.Runtime.Intrinsics.Arm;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ExamSystemBLL.Services.Classes
+{
+    public class AuthenticationService:IAuthenticationService
+    {
+        private readonly UserManager<Appuser> _userManager;
+        private readonly IConfiguration _config;
+        private readonly IUnitOfWork _uof;
+        public AuthenticationService(UserManager<Appuser> userManager,IConfiguration configuration,IUnitOfWork uof)
+        {
+            this._userManager = userManager;
+            this._config = configuration;
+            _uof = uof;
+
+        }
+
+        public async Task<UserDTO?> LoginAsync (LoginDTO loginData)
+        {
+            try
+            {
+
+            loginData.Email=loginData.Email.Trim().ToLower();
+            var user= await _userManager.FindByEmailAsync(loginData.Email);
+            
+            if(user is null)
+            { return null; }
+
+
+            var IsPasswordValid = await _userManager.CheckPasswordAsync(user, loginData.Password);
+
+            if (!IsPasswordValid)
+            { return null; }
+
+            return new UserDTO() { Email = loginData.Email, Token = CreateToken(user)};
+            
+            }
+            catch(Exception ex) { Console.WriteLine(ex);return null; }
+
+        }
+        public async Task<UserDTO?> RegisterAsync(RegisterDTO registerData)
+        {
+            User? domainUser = null;
+            try
+            {
+                var email = registerData.Email.Trim().ToLowerInvariant();
+                registerData.Email = email;
+
+                if (await _userManager.FindByEmailAsync(email) is not null)
+                    return null;                     
+                domainUser = CreateDomainUser(registerData);
+                if (domainUser is null) return null;
+
+                var identityUser = new Appuser { UserName = email, Email = email, AppId = domainUser.Id };
+                var result = await _userManager.CreateAsync(identityUser, registerData.Password);
+
+                if (!result.Succeeded)
+                {
+                    _uof.GetReposatory<User>().Delete( domainUser);
+                    _uof.SaveChanges();
+                    return null;
+                }
+                return new UserDTO { Email = email, Token = CreateToken(identityUser) };
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+                if (domainUser is not null)
+                {
+
+                    _uof.GetReposatory<User>().Delete(domainUser);
+                    _uof.SaveChanges();
+                }
+                return null;
+            }
+        }
+        
+        private User? CreateDomainUser(RegisterDTO registerData)
+        {
+            var hashBytes= SHA256.HashData(Encoding.UTF8.GetBytes(registerData.Password));
+
+            string hashPassword = Convert.ToHexString(hashBytes);
+
+            var user = new User() { FirstName = registerData.FirstName, LastName = registerData.LastName, Email = registerData.Email ,PasswordHash=hashPassword};
+            _uof.GetReposatory<User>().Add(user);
+
+            if (_uof.SaveChanges())
+            {  return user;}
+            else
+            {  return null;}
+        }
+        private string CreateToken(Appuser user)
+        {
+
+            var claims = new List<Claim>()
+            {
+                new Claim(JwtRegisteredClaimNames.Email,user.Email!),
+                new Claim(JwtRegisteredClaimNames.Name,user.Email!),
+                new Claim(JwtRegisteredClaimNames.NameId,user.AppId.ToString()),
+            };
+         
+
+            var secretKey = _config["JWTOptions:SecretKey"];
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!));
+            
+            var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+          
+            var Token = new JwtSecurityToken
+            (
+                issuer: _config["JWTOptions:Issuer"],
+                audience: _config["JWTOptions:Audience"],
+                expires: DateTime.UtcNow.AddHours(1),
+                claims: claims,
+                signingCredentials: cred
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(Token);
+        }
+    }
+}

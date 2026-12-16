@@ -1,5 +1,8 @@
 ﻿using ExamSystemBLL.DTOs;
+using ExamSystemBLL.DTOs.AdminExamDtos;
+using ExamSystemBLL.DTOs.IdentityDtos.UserDtos;
 using ExamSystemBLL.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,7 +10,7 @@ namespace ExamSystemPL.Controllers
 {
     [Route("api/admin")]
     [ApiController]
-    public class TheAdminController : ControllerBase
+    public class TheAdminController : ApiBaseController
     {
         private readonly IAdminService _adminService;
 
@@ -29,7 +32,7 @@ namespace ExamSystemPL.Controllers
             }
         }
         [HttpGet]
-        [Route("exams")]
+        [Route("Getexams")]
         public async Task<ActionResult<GetAdminExamDTo>> GetExam()
         {
             var examList = await _adminService.GetAdminExams();
@@ -54,5 +57,25 @@ namespace ExamSystemPL.Controllers
             { return BadRequest("No question exist"); }
 
         }
+
+        [Authorize]
+        [HttpPost("CreateExam")]
+        
+        public async Task<ActionResult<String>> CreateExam(CreatedExamDto createdExamDto)
+        {
+            AuthenticatedUserDTO? CurrentUser = await GetAuthenticatedUserAsync();
+
+            if (CurrentUser is null)
+            {
+                return NotFound("no creator found");
+            }
+            var isCreated = await _adminService.CreateExam(createdExamDto, CurrentUser!);
+
+            if (isCreated)
+            { return Ok("Exam Created"); }
+            else
+            { return BadRequest("Exam Not Created"); }
+        }
+
     }
 }

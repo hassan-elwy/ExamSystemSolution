@@ -11,7 +11,7 @@ namespace ExamSystemDAL.Data.Contexts
 {
     public class ExamDbContext:DbContext
     {
-        public ExamDbContext(DbContextOptions options):base(options) { }
+        public ExamDbContext(DbContextOptions<ExamDbContext> options):base(options) { }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

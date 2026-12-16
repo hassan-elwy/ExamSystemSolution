@@ -1,6 +1,8 @@
 ﻿using ExamSystemDAL.Data.Contexts;
 using ExamSystemDAL.Models;
+using ExamSystemDAL.Models.IdentityModule;
 using ExamSystemDAL.Reposatory.interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System;
 using System.Collections.Generic;
@@ -14,9 +16,13 @@ namespace ExamSystemDAL.Reposatory.Classes
     {
         private Dictionary<Type,Object> RepoDictinoary=new Dictionary<Type,Object>();
         private readonly ExamDbContext _context;
+        private readonly UserManager<Appuser> _userManager;
 
-        public UnitOfWork(ExamDbContext context)
-        { _context= context; }
+        public UnitOfWork(ExamDbContext context,UserManager<Appuser> userManager)
+        { 
+          _context= context;
+          _userManager = userManager;
+        }
 
         public IGenericReposatory<TModel> GetReposatory<TModel>() where TModel:BaseEntity,new()
         {
@@ -31,6 +37,11 @@ namespace ExamSystemDAL.Reposatory.Classes
                 return NewRepo;
 
             }
+        }
+
+        public UserManager<Appuser> GetUserManager()
+        {
+            return _userManager;
         }
 
         public IExamReposatory GetEaxmReposatory()

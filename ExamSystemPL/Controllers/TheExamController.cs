@@ -5,7 +5,7 @@ namespace ExamSystemPL.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class TheExamController : ControllerBase
+    public class TheExamController : ApiBaseController
     {
 
         

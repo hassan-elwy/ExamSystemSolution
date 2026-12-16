@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ExamSystemBLL.DTOs
+namespace ExamSystemBLL.DTOs.AdminExamDtos
 {
     public class GetAdminExamDTo
     {

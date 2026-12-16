@@ -18,8 +18,9 @@ namespace ExamSystemDAL.Reposatory.Classes
 
         public ExamReposatory(ExamDbContext dbContext):base(dbContext)
         {
-            _context = dbContext;
 
+            _context = dbContext;
+            
         }
 
 
@@ -29,7 +30,7 @@ namespace ExamSystemDAL.Reposatory.Classes
             if(ExamList != null )
            return await ExamList.Where(Ex=>Ex.Questions.Any()).Include(ex => ex.Questions).ThenInclude(Q => Q.Choices).ToListAsync();
             else
-            { return default; }
+            { return new(); }
 
 
         }
