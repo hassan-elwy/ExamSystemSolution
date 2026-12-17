@@ -51,10 +51,17 @@ namespace ExamSystemDAL.Reposatory.Classes
                 return NewRepo; 
             
         }
-
-        public bool SaveChanges()
+        public IQuestionReposatory GetQuestionReposatory()
         {
-            return _context.SaveChanges()>0;
+
+            var NewRepo = new QuestionReposatory(_context);
+            return NewRepo;
+
+        }
+
+        public async Task<bool> SaveChanges()
+        {
+            return await _context.SaveChangesAsync()>0;
         }
 
         

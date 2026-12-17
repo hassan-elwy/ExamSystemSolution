@@ -23,7 +23,21 @@ namespace ExamSystemDAL.Reposatory.Classes
             
         }
 
+        public async Task<List<Exam>> GetPublishedExams()
+        {
+            return await _context.Exams.Where(ex => ex.IsPublished == true).ToListAsync();
+        }
 
+       public async Task<List<Exam>> GetExamsByCreatorId(int CreatorId)
+        {
+            var AdminExamList = await _context.Exams.Where(ex => ex.CreatorID == CreatorId).ToListAsync();
+            if(AdminExamList.Any())
+            {
+                return AdminExamList;
+            }
+            else
+            { return new(); }
+        }
         public async Task<List<Exam>> GetFullExam()
         {
             var ExamList = _context.Set<Exam>();        
@@ -35,5 +49,17 @@ namespace ExamSystemDAL.Reposatory.Classes
 
         }
 
+     
+
+        public async Task<bool> IsCreatedByUser(int examid,int creatorId)
+        {
+            var exam =await _context.Exams.FindAsync(examid);
+
+            if(exam is null)
+            { return false; }
+            
+            return exam.CreatorID ==creatorId;
+
+        }
     }
 }

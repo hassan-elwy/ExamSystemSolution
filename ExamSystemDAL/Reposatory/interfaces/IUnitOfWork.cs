@@ -14,8 +14,9 @@ namespace ExamSystemDAL.Reposatory.interfaces
         public IGenericReposatory<TModel> GetReposatory<TModel>() where TModel : BaseEntity, new();
         public IExamReposatory GetEaxmReposatory();
 
+        public IQuestionReposatory GetQuestionReposatory();
 
-        public bool SaveChanges();
+        public Task<bool> SaveChanges();
         public UserManager<Appuser> GetUserManager();
 
 

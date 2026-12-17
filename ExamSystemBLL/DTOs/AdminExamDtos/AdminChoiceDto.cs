@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ExamSystemBLL.DTOs.AdminExamDtos
 {
-    public class GetAdminChoiceDto
+    public class AdminChoiceDto
     {
 
         public int id;

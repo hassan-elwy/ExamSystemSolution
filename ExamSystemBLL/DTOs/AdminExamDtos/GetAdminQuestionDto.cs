@@ -17,7 +17,7 @@ namespace ExamSystemBLL.DTOs.AdminExamDtos
 
         public int DisplayOrder { get; set; }
 
-        public List<GetAdminChoiceDto> Choices { get; set; }=new List<GetAdminChoiceDto>();
+        public List<AdminChoiceDto> Choices { get; set; }=new List<AdminChoiceDto>();
 
         
 

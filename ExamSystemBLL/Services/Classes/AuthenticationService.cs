@@ -65,7 +65,9 @@ namespace ExamSystemBLL.Services.Classes
 
                 if (await _userManager.FindByEmailAsync(email) is not null)
                     return null;                     
-                domainUser = CreateDomainUser(registerData);
+                
+                domainUser =await CreateDomainUser(registerData);
+                
                 if (domainUser is null) return null;
 
                 var identityUser = new Appuser { UserName = email, Email = email, AppId = domainUser.Id };
@@ -92,7 +94,7 @@ namespace ExamSystemBLL.Services.Classes
             }
         }
         
-        private User? CreateDomainUser(RegisterDTO registerData)
+        private async Task<User?> CreateDomainUser(RegisterDTO registerData)
         {
             var hashBytes= SHA256.HashData(Encoding.UTF8.GetBytes(registerData.Password));
 
@@ -100,8 +102,8 @@ namespace ExamSystemBLL.Services.Classes
 
             var user = new User() { FirstName = registerData.FirstName, LastName = registerData.LastName, Email = registerData.Email ,PasswordHash=hashPassword};
             _uof.GetReposatory<User>().Add(user);
-
-            if (_uof.SaveChanges())
+            bool IsCreated = await _uof.SaveChanges();
+            if (IsCreated)
             {  return user;}
             else
             {  return null;}

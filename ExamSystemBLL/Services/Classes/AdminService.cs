@@ -1,22 +1,13 @@
-﻿using Azure.Core;
-using ExamSystemBLL.DTOs;
+﻿using ExamSystemBLL.DTOs;
 using ExamSystemBLL.DTOs.AdminExamDtos;
 using ExamSystemBLL.DTOs.IdentityDtos.UserDtos;
 using ExamSystemBLL.Services.Interfaces;
 using ExamSystemDAL.Models;
-using ExamSystemDAL.Models.IdentityModule;
-using ExamSystemDAL.Reposatory.Classes;
 using ExamSystemDAL.Reposatory.interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ExamSystemBLL.Services.Classes
 {
-    public class AdminService:IAdminService
+    public class AdminService : IAdminService
     {
         private readonly IUnitOfWork _uof;
 
@@ -27,26 +18,97 @@ namespace ExamSystemBLL.Services.Classes
 
         public async Task<List<RegisteredStudentDto>> GetRegisteredStudents()
         {
-            var Users =await _uof.GetReposatory<User>().GetAll();
+            var Users = await _uof.GetReposatory<User>().GetAll();
             Users = Users.Where(x => x.Role == ExamSystemDAL.Models.enums.Roles.User).ToList();
-            
 
 
-            if(Users.Any())
+
+            if (Users.Any())
             {
                 return Users.Select(U => new RegisteredStudentDto()
-                { id = U.Id ,firstName=U.FirstName,lastName=U.LastName,CreatedAt=U.CreatedAt,email=U.Email}
+                { id = U.Id, firstName = U.FirstName, lastName = U.LastName, CreatedAt = U.CreatedAt, email = U.Email }
                 ).ToList();
             }
             else { return new(); }
 
         }
-   
-        public async Task<bool>CreateExam(CreatedExamDto createdExam,AuthenticatedUserDTO CurrentUser) //to be continued (after Authentication)
+
+        public async Task<List<GetAdminExamDTo>> GetAdminExams()//(we get all exams,we will need to specify according to Creator after auth)
         {
-            
+
+            var exams = await _uof.GetReposatory<Exam>().GetAll();
+
+            if (exams.Any())
+            {
+                return exams.Select(ex => new GetAdminExamDTo()
+                { id = ex.Id, Title = ex.Title, Description = ex.Description, DurationInMinutes = ex.DurationInMinutes, passingPercentage = ex.PassingPercentage }
+                ).ToList();
+            }
+            else
+            {
+                return new();
+            }
+
+
+        }
+        public async Task<List<GetAdminExamDTo>> GetMyAdminExams(int CreatorId)//(we get all exams,we will need to specify according to Creator after auth)
+        {
+
+            var exams = await _uof.GetEaxmReposatory().GetExamsByCreatorId(CreatorId);
+
+            if (exams.Any())
+            {
+                return exams.Select(ex => new GetAdminExamDTo()
+                { id = ex.Id, Title = ex.Title, Description = ex.Description, DurationInMinutes = ex.DurationInMinutes, passingPercentage = ex.PassingPercentage }
+                ).ToList();
+            }
+            else
+            {
+                return new();
+            }
+
+
+        }
+
+
+
+        public async Task<List<GetAdminQuestionDto>> GetExamQuestions(int examId)
+        {
+            var ExamList = await _uof.GetEaxmReposatory().GetFullExam();
+
+            if (ExamList is null || !ExamList.Any())
+            { return new(); }
+
+
+
+            var ExamQuestions = ExamList.FirstOrDefault(el => el.Id == examId)?.Questions;
+
+
+            if (ExamQuestions is not null && ExamQuestions.Any())
+            {
+                return ExamQuestions.Select(exq => new GetAdminQuestionDto()
+                {
+                    ExamId = examId,
+                    id = exq.Id,
+                    QuestionText = exq.QuestionText,
+                    Marks = exq.Marks,
+                    DisplayOrder = exq.DisplayOrder,
+                    Choices = exq.Choices.Select(ch => new AdminChoiceDto()
+                    { id = ch.Id, ChoiceText = ch.ChoiceText, IsCorrect = ch.IsCorrect }).ToList()
+
+
+                }).ToList();
+            }
+            else { return new(); }
+
+        }
+
+
+        public async Task<bool> CreateExam(CreatedExamDto createdExam, AuthenticatedUserDTO CurrentUser) //to be continued (after Authentication)
+        {
+
             var isUserValid = await CheckUser(CurrentUser);
-          
+
             if (!isUserValid)
             { return false; }
 
@@ -56,80 +118,208 @@ namespace ExamSystemBLL.Services.Classes
                 Description = createdExam.Description,
                 DurationInMinutes = createdExam.DurationInMinutes,
                 PassingPercentage = createdExam.passingPercentage,
-                CreatorID=CurrentUser.userId,
+                CreatorID = CurrentUser.userId,
             };
 
             _uof.GetReposatory<Exam>().Add(exam);
-            bool isSaved =  _uof.SaveChanges();
+            bool isSaved = await _uof.SaveChanges();
 
             if (isSaved)
                 return true;
             else
             { return false; }
         }
-        
-        public async Task<bool>AddQuestionToExam()
+        public async Task<bool> UpdateExam(UpdatedExamDto updateExam, AuthenticatedUserDTO CurrentUser, int examId) //to be continued (after Authentication)
+        {
+            var isUserValid = await CheckUser(CurrentUser);
 
-        public async Task<List<GetAdminExamDTo>> GetAdminExams()//(we get all exams,we will need to specify according to Creator after auth)
-        { 
-            
-            var exams=await _uof.GetReposatory<Exam>().GetAll();
-           
-            if(exams.Any())
+            if (!isUserValid)
+            { throw new KeyNotFoundException("conflict between identity and domain user"); }
+
+            var examRepo = _uof.GetEaxmReposatory();
+            bool CheckUserOwnership = await examRepo.IsCreatedByUser(examId, CurrentUser.userId);
+
+            if (CheckUserOwnership == false)
             {
-                return exams.Select(ex=>new GetAdminExamDTo()
-                {id=ex.Id,Title=ex.Title,Description=ex.Description,DurationInMinutes=ex.DurationInMinutes,passingPercentage=ex.PassingPercentage }
-                ).ToList();
+                throw new UnauthorizedAccessException("Exam doesn't belong to User");
+            }
+
+            var Exam = await examRepo.GetById(examId);
+
+            if (Exam is null)
+            { return false; }
+
+            Exam.Title = updateExam.Title ?? Exam.Title;
+            Exam.Description = updateExam.Description ?? Exam.Description;
+            Exam.PassingPercentage = updateExam.passingPercentage > 0 ? updateExam.passingPercentage : Exam.PassingPercentage;
+            Exam.DurationInMinutes = updateExam.DurationInMinutes > 0 ? updateExam.DurationInMinutes : Exam.DurationInMinutes;
+
+
+
+            bool isSaved = await _uof.SaveChanges();
+
+            if (isSaved)
+                return true;
+            else
+            { return false; }
+        }
+
+
+        public async Task<GetAdminQuestionDto?> AddQuestionToExam(int ExamId, QuestionDto CreatedQuestion, int CreatorId)
+        {
+            var ExamRepo = _uof.GetEaxmReposatory();
+            bool CheckUserOwnership = await ExamRepo.IsCreatedByUser(ExamId, CreatorId);
+
+            if (CheckUserOwnership == false)
+            {
+                throw new UnauthorizedAccessException("Exam doesn't belong to User");
+                return null;
+            }
+
+
+
+            Question question = new Question()
+            {
+                ExamId = ExamId,
+                Marks = CreatedQuestion.marks,
+                QuestionText = CreatedQuestion.questionText,
+                Choices = CreatedQuestion.Choices.Select(ch => new Choice()
+                { ChoiceText = ch.ChoiceText, IsCorrect = ch.IsCorrect }).ToList()
+            };
+
+            var Repo = _uof.GetReposatory<Question>();
+
+            Repo.Add(question);
+            var IsCreated = await _uof.SaveChanges();
+
+
+            if (IsCreated)
+            {
+                GetAdminQuestionDto Result = new GetAdminQuestionDto()
+                {
+                    id = question.Id,
+                    Marks = CreatedQuestion.marks,
+                    QuestionText = CreatedQuestion.questionText,
+                    ExamId = question.ExamId,
+                    Choices = question.Choices.Select(ch => new AdminChoiceDto()
+                    { id = ch.Id, ChoiceText = ch.ChoiceText, IsCorrect = ch.IsCorrect }).ToList()
+                };
+
+                return Result;
             }
             else
             {
-                return new();
+                return null;
             }
-            
+
+
 
         }
-
-        public async Task<List<GetAdminQuestionDto>>GetExamQuestions(int examId)
+        public async Task<bool> UpdateQuestion(int questionId, QuestionDto UpdatedQuestion)//-->To be continued after
         {
-            var ExamList = await _uof.GetEaxmReposatory().GetFullExam();
-            
-            if (ExamList is null || !ExamList.Any())
-            { return new();}
-
-
-
-            var ExamQuestions = ExamList.FirstOrDefault(el => el.Id == examId)?.Questions;
-
-            
-            if(ExamQuestions is not null && ExamQuestions.Any())
+            var QuestionRepo = _uof.GetQuestionReposatory();
+            var Question = await QuestionRepo.GetById(questionId);
+            var TrackedChoices = await QuestionRepo.GetChoicesByQuestionId(questionId);
+            try
             {
-                return ExamQuestions.Select(exq => new GetAdminQuestionDto()
+
+
+                if (Question == null)
+                { throw new KeyNotFoundException(); }
+
+                Question.QuestionText = UpdatedQuestion.questionText;
+                Question.Marks = UpdatedQuestion.marks;
+
+                #region Choice CRUDs
+                foreach (var Oldchoice in TrackedChoices)
                 {
-                    ExamId = examId,
-                    id = exq.Id,
-                    QuestionText = exq.QuestionText,
-                    Marks = exq.Marks,
-                    DisplayOrder = exq.DisplayOrder,
-                    Choices = exq.Choices.Select(ch => new GetAdminChoiceDto()
-                    {id=ch.Id,ChoiceText=ch.ChoiceText,IsCorrect=ch.IsCorrect }).ToList()
+                    if (UpdatedQuestion.Choices.Select(ch => ch.id).Contains(Oldchoice.Id))
+                    {
+
+                        var tempChoice = UpdatedQuestion.Choices.Find(x => x.id == Oldchoice.Id);
+                        Oldchoice.IsCorrect = tempChoice.IsCorrect;
+                        Oldchoice.ChoiceText = tempChoice.ChoiceText;
+
+                    }
+                    else
+                    {
+                        _uof.GetReposatory<Choice>().Delete(Oldchoice);
+                    }
+                }
+
+                foreach (var UpdatedChoice in UpdatedQuestion.Choices)
+                {
+                    if (!TrackedChoices.Select(ch => ch.Id).Contains(UpdatedChoice.id))
+                    {
+                        _uof.GetReposatory<Choice>().Add(new Choice()
+                        {
+                            ChoiceText = UpdatedChoice.ChoiceText,
+                            IsCorrect = UpdatedChoice.IsCorrect,
+                            QuestionId = questionId
+                        }
+
+                        );
+                    }
+                }
+                #endregion
 
 
-                }).ToList();
+                bool IsCreated = await _uof.SaveChanges();
+
+
+                if (IsCreated)
+                {
+                    return true;
+
+                }
+                else
+                {
+                    return false;
+                }
             }
-            else { return new(); }
-            
+            catch (Exception ex) { throw ex; }
+
         }
 
 
-        private async Task<bool>CheckUser(AuthenticatedUserDTO curentUser)
+        public async Task<bool> DeleteQuestion(int questionId)
+        {
+            var QuestionRepo = _uof.GetQuestionReposatory();
+            var Question = await QuestionRepo.GetById(questionId);
+            var TrackedChoices = await QuestionRepo.GetChoicesByQuestionId(questionId);
+
+            if(Question is null)
+            { throw new KeyNotFoundException(); }
+
+            if (TrackedChoices.Any())
+            {
+                foreach (var ch in TrackedChoices)
+                {
+                    _uof.GetReposatory<Choice>().Delete(ch);
+                }
+            }
+
+            QuestionRepo.Delete(Question);
+
+            var IsDeleted = await _uof.SaveChanges();
+           
+            if(IsDeleted)
+            { return true; }
+            else 
+            { return false; }
+
+        }
+
+        //check is DomainUser same as IdentityUser .. could be removed
+        private async Task<bool> CheckUser(AuthenticatedUserDTO curentUser)
         {
             var DomainUser = await _uof.GetReposatory<User>().GetById(curentUser.userId);
 
             if (DomainUser is null)
                 return false;
 
-            return DomainUser.Email.Trim().ToLower()== curentUser.Email.Trim().ToLower();
+            return DomainUser.Email.Trim().ToLower() == curentUser.Email.Trim().ToLower();
         }
-    
+
     }
 }
