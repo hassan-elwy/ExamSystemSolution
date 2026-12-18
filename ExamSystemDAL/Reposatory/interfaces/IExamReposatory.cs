@@ -10,9 +10,14 @@ namespace ExamSystemDAL.Reposatory.interfaces
     public interface IExamReposatory:IGenericReposatory<Exam>
     {
         public Task<List<Exam>> GetPublishedExams();
+        public Task<Exam?> GetPublishedExambyId(int examID);
+
         public Task<List<Exam>> GetExamsByCreatorId(int CreatorId);
 
         public Task<List<Exam>> GetFullExam();
+        public Task<Exam?> GetFullExamById(int examId);
+        public decimal? GetExamTotalMarks(int examId);
+
         public Task<bool> IsCreatedByUser(int examid, int creatorId);
 
     }

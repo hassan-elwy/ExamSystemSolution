@@ -77,6 +77,7 @@ namespace ExamSystemPL
               });
             builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
             builder.Services.AddScoped<IAdminService, AdminService>();
+            builder.Services.AddScoped<IStudentServices,StudentServices>(); 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             // Add services to the container.
 

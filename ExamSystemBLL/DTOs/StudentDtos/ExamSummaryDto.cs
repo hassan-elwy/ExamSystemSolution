@@ -8,6 +8,7 @@ namespace ExamSystemBLL.DTOs.StudentDtos
 {
     public class ExamSummaryDto
     {
+        public int examid { get; set; }
         public string Title { get; set; } = null!;
         public string? Description { get; set; }
 
@@ -15,8 +16,10 @@ namespace ExamSystemBLL.DTOs.StudentDtos
 
         public decimal passingPercentage { get; set; }
 
-        public decimal Total { get; set; }
+        public decimal totalMarks { get; set; }
 
+        public int? AttemptId { get; set; }
 
+        public bool? AttemptStatus { get; set; }
     }
 }

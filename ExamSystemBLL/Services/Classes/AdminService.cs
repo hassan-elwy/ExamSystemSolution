@@ -51,7 +51,7 @@ namespace ExamSystemBLL.Services.Classes
 
 
         }
-        public async Task<List<GetAdminExamDTo>> GetMyAdminExams(int CreatorId)//(we get all exams,we will need to specify according to Creator after auth)
+        public async Task<List<GetAdminExamDTo>> GetMyAdminExams(int CreatorId)
         {
 
             var exams = await _uof.GetEaxmReposatory().GetExamsByCreatorId(CreatorId);
@@ -164,6 +164,38 @@ namespace ExamSystemBLL.Services.Classes
             { return false; }
         }
 
+        public async Task<bool> DeleteExam(int examId, AuthenticatedUserDTO CurrentUser)
+        {
+
+            var ExamRepo = _uof.GetEaxmReposatory();
+            var FullExam = await ExamRepo.GetFullExamById(examId);
+
+
+            if (FullExam is null)
+            { throw new KeyNotFoundException("no exam was found"); }
+
+            bool CheckUserOwnership = await ExamRepo.IsCreatedByUser(examId, CurrentUser.userId);
+            if (CheckUserOwnership == false)
+            {
+                throw new UnauthorizedAccessException("Exam doesn't belong to User");
+            }
+            
+
+            if (FullExam.IsPublished == false)
+            {
+                ExamRepo.Delete(FullExam);
+                return await _uof.SaveChanges();
+            }
+            else if(FullExam.IsDeleted)
+            {
+                return true;
+            }
+            else
+            {
+                FullExam.IsDeleted = true;
+                return await _uof.SaveChanges();
+            }
+        }
 
         public async Task<GetAdminQuestionDto?> AddQuestionToExam(int ExamId, QuestionDto CreatedQuestion, int CreatorId)
         {
@@ -215,11 +247,23 @@ namespace ExamSystemBLL.Services.Classes
 
 
         }
-        public async Task<bool> UpdateQuestion(int questionId, QuestionDto UpdatedQuestion)//-->To be continued after
+        public async Task<bool> UpdateQuestion(int questionId, QuestionDto UpdatedQuestion, int CreatorId)//-->To be continued after
         {
+
             var QuestionRepo = _uof.GetQuestionReposatory();
+            bool CheckUserOwnership = await QuestionRepo.IsCreatedByUser(questionId, CreatorId);
+
+            if (CheckUserOwnership == false)
+            {
+                throw new UnauthorizedAccessException("Exam doesn't belong to User");
+
+            }
+
+
             var Question = await QuestionRepo.GetById(questionId);
+
             var TrackedChoices = await QuestionRepo.GetChoicesByQuestionId(questionId);
+
             try
             {
 
@@ -282,13 +326,22 @@ namespace ExamSystemBLL.Services.Classes
         }
 
 
-        public async Task<bool> DeleteQuestion(int questionId)
+        public async Task<bool> DeleteQuestion(int questionId, int CreatorId)
         {
             var QuestionRepo = _uof.GetQuestionReposatory();
+
+            bool CheckUserOwnership = await QuestionRepo.IsCreatedByUser(questionId, CreatorId);
+
+            if (CheckUserOwnership == false)
+            {
+                throw new UnauthorizedAccessException("Exam doesn't belong to User");
+
+            }
+
             var Question = await QuestionRepo.GetById(questionId);
             var TrackedChoices = await QuestionRepo.GetChoicesByQuestionId(questionId);
 
-            if(Question is null)
+            if (Question is null)
             { throw new KeyNotFoundException(); }
 
             if (TrackedChoices.Any())
@@ -302,13 +355,40 @@ namespace ExamSystemBLL.Services.Classes
             QuestionRepo.Delete(Question);
 
             var IsDeleted = await _uof.SaveChanges();
-           
-            if(IsDeleted)
+
+            if (IsDeleted)
             { return true; }
-            else 
+            else
             { return false; }
 
         }
+
+        public async Task<bool> ActivateExamPublish(int examId,int creatorId)
+        {
+            var ExamRepo = _uof.GetEaxmReposatory();
+            var exam =await ExamRepo.GetById(examId);
+
+            if(exam is null)
+            { throw new KeyNotFoundException("Exam doesn't exist"); }
+            bool CheckUserOwnership = await ExamRepo.IsCreatedByUser(examId, creatorId);
+
+            if (CheckUserOwnership == false)
+            {
+                throw new UnauthorizedAccessException("Exam doesn't belong to User");
+            }
+            if(exam.IsPublished==false)
+            {
+
+            exam.IsPublished = true;
+                return await _uof.SaveChanges();
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+
 
         //check is DomainUser same as IdentityUser .. could be removed
         private async Task<bool> CheckUser(AuthenticatedUserDTO curentUser)

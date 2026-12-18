@@ -15,7 +15,7 @@ namespace ExamSystemDAL.Models
 
         //Navigations properties
 
-        public int ChoiceId { get; set; }
+        public int? ChoiceId { get; set; }
 
         public Choice? Choice { get; set; }
 

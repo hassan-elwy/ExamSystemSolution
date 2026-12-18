@@ -11,7 +11,7 @@ namespace ExamSystemDAL.Reposatory.interfaces
     {
         public Task<Question?> GetFullQuestionById(int QuestionId);
         public Task<List<Choice>> GetChoicesByQuestionId(int QuestionID);
-
+        public Task<bool> IsCreatedByUser(int QuestionId, int CreatorId);
 
 
     }

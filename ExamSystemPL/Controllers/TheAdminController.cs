@@ -2,6 +2,7 @@
 using ExamSystemBLL.DTOs.AdminExamDtos;
 using ExamSystemBLL.DTOs.IdentityDtos.UserDtos;
 using ExamSystemBLL.Services.Interfaces;
+using ExamSystemDAL.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -113,6 +114,31 @@ namespace ExamSystemPL.Controllers
         }
 
         [Authorize]
+        [HttpDelete("DeleteExam")]
+        public async Task<ActionResult<string>> DeleteExam(int ExamId)
+        {
+            try
+            {
+
+
+                var CurrentUser = await GetAuthenticatedUserAsync();
+
+                if (CurrentUser is null)
+                { return NotFound("No creator-currentUser found"); }
+
+                var IsDeleted = await _adminService.DeleteExam(ExamId, CurrentUser);
+
+                if (IsDeleted)
+                { return Ok("Exam Deleted"); }
+                else
+                {
+                    return BadRequest("Exam not Deleted");
+                }
+
+            }catch(Exception ex) { return BadRequest(ex.Message); }
+        }
+
+        [Authorize]
         [HttpPost("CreateQuestion")]
 
         public async Task<ActionResult<GetAdminQuestionDto>> CreateExamQuestion(int examId, QuestionDto createdQuestionDto)
@@ -149,11 +175,11 @@ namespace ExamSystemPL.Controllers
                 if (Currentuser is null)
                 { return NotFound("user isn't found "); }
 
-                var IsCreated = await _adminService.UpdateQuestion(questionId, updatedQuestionDto);
+                var IsUpdated = await _adminService.UpdateQuestion(questionId, updatedQuestionDto, Currentuser.userId);
 
-                if (IsCreated)
+                if (IsUpdated)
                 {
-                    return Ok(IsCreated);
+                    return Ok(IsUpdated);
                 }
                 else
                 {
@@ -163,5 +189,50 @@ namespace ExamSystemPL.Controllers
             catch (Exception ex) { return BadRequest(ex.Message); }
 
         }
+
+        [Authorize]
+        [HttpDelete("DeleteQuestion")]
+        public async Task<ActionResult<bool>> DeleteExamQuestion(int QuestionId)
+        {
+            try
+            {
+
+                var Currentuser = await GetAuthenticatedUserAsync();
+                if (Currentuser is null)
+                { return NotFound("user isn't found "); }
+
+                var IsDeleted=await _adminService.DeleteQuestion(QuestionId, Currentuser.userId);
+
+                if(IsDeleted)
+                { return Ok(IsDeleted); }
+                else
+                { return BadRequest(IsDeleted); }
+
+
+            }catch(Exception ex) { return BadRequest(ex); }
+        }
+        [Authorize]
+        [HttpPatch("DeleteQuestion")]
+        public async Task<ActionResult<string>> PublishExam(int examid)
+        {
+            try
+            {
+
+                var Currentuser = await GetAuthenticatedUserAsync();
+                if (Currentuser is null)
+                { return NotFound("user isn't found "); }
+
+                var IsPublished = await _adminService.ActivateExamPublish(examid, Currentuser.userId);
+
+                if (IsPublished)
+                { return Ok("Exam Published"); }
+                else
+                { return BadRequest("Exam Already Published"); }
+
+
+            }
+            catch (Exception ex) { return BadRequest(ex); }
+        }
+    
     }
 }

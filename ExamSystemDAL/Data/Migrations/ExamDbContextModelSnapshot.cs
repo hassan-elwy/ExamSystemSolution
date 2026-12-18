@@ -30,7 +30,7 @@ namespace ExamSystemDAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ChoiceId")
+                    b.Property<int?>("ChoiceId")
                         .HasColumnType("int");
 
                     b.Property<int>("ExamAttemptId")
@@ -51,7 +51,7 @@ namespace ExamSystemDAL.Migrations
                     b.HasIndex("ExamAttemptId", "QuestionId")
                         .IsUnique();
 
-                    b.ToTable("Attemptanswers", (string)null);
+                    b.ToTable("Attemptanswers");
                 });
 
             modelBuilder.Entity("ExamSystemDAL.Models.Choice", b =>
@@ -76,7 +76,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("QuestionId");
 
-                    b.ToTable("Choices", (string)null);
+                    b.ToTable("Choices");
                 });
 
             modelBuilder.Entity("ExamSystemDAL.Models.Exam", b =>
@@ -102,6 +102,9 @@ namespace ExamSystemDAL.Migrations
                     b.Property<int>("DurationInMinutes")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
 
@@ -117,7 +120,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("CreatorID");
 
-                    b.ToTable("Exams", null, t =>
+                    b.ToTable("Exams", t =>
                         {
                             t.HasCheckConstraint("ChecKPassingPercentage", "PassingPercentage BETWEEN 0 AND 100");
 
@@ -166,7 +169,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("ExamAttempts", null, t =>
+                    b.ToTable("ExamAttempts", t =>
                         {
                             t.HasCheckConstraint("CheckExamsAttemptPercentage", "Percentage BETWEEN 0 AND 100");
 
@@ -199,7 +202,7 @@ namespace ExamSystemDAL.Migrations
 
                     b.HasIndex("ExamId");
 
-                    b.ToTable("Questions", null, t =>
+                    b.ToTable("Questions", t =>
                         {
                             t.HasCheckConstraint("CheckMarks", "marks >= 0");
                         });
@@ -243,7 +246,7 @@ namespace ExamSystemDAL.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users", null, t =>
+                    b.ToTable("Users", t =>
                         {
                             t.HasCheckConstraint("CheckEmail", "Email like '_%@_%._%'  ");
                         });
@@ -254,8 +257,7 @@ namespace ExamSystemDAL.Migrations
                     b.HasOne("ExamSystemDAL.Models.Choice", "Choice")
                         .WithMany("AttemptAnswers")
                         .HasForeignKey("ChoiceId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("ExamSystemDAL.Models.ExamAttempt", "ExamAttempt")
                         .WithMany("AttemptAnswers")

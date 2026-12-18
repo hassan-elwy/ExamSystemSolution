@@ -19,11 +19,17 @@ namespace ExamSystemBLL.Services.Interfaces
         public Task<List<GetAdminQuestionDto>> GetExamQuestions(int examId);
 
         public Task<bool> CreateExam(CreatedExamDto createdExam, AuthenticatedUserDTO CurrentUser); //to be continued (after Authentication) -> fixed
-        public Task<GetAdminQuestionDto?> AddQuestionToExam(int ExamId, QuestionDto CreatedQuestion, int CreatorId);
-        public  Task<bool> UpdateQuestion(int questionId, QuestionDto UpdatedQuestion);//-->To be continued after
-        public Task<bool> DeleteQuestion(int questionId);
+        public Task<bool> UpdateExam(UpdatedExamDto updateExam, AuthenticatedUserDTO CurrentUser, int examId);
 
-        public Task<bool> UpdateExam(UpdatedExamDto updateExam, AuthenticatedUserDTO CurrentUser, int examId); 
+        public Task<bool> DeleteExam(int examId, AuthenticatedUserDTO CurrentUser);
+
+        public Task<GetAdminQuestionDto?> AddQuestionToExam(int ExamId, QuestionDto CreatedQuestion, int CreatorId);
+        public Task<bool> UpdateQuestion(int questionId, QuestionDto UpdatedQuestion, int CreatorId);
+        public Task<bool> DeleteQuestion(int questionId, int CreatorId);
+
+
+        public Task<bool> ActivateExamPublish(int examId, int creatorId);
+
 
 
     }

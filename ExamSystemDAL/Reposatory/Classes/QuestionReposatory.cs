@@ -26,7 +26,7 @@ namespace ExamSystemDAL.Reposatory.Classes
         public async Task<Question?> GetFullQuestionById(int QuestionId)
         {
             var QuestionAndChoices = await _context.Questions.Include(q => q.Choices).FirstOrDefaultAsync(QAC => QAC.Id == QuestionId);
-
+            
             if (QuestionAndChoices != null)
                 return QuestionAndChoices;
             else
@@ -35,6 +35,18 @@ namespace ExamSystemDAL.Reposatory.Classes
 
         }
 
+        public async Task<bool> IsCreatedByUser(int QuestionId,int CreatorId)
+        {
+            var QuestionAndExam = await _context.Questions.Include(q => q.ExamId).FirstOrDefaultAsync(x => x.Id == QuestionId);
+
+            if(QuestionAndExam is null)
+            { return false; }
+            else
+            return QuestionAndExam.Exam.CreatorID==CreatorId;
+
+
+          
+        }
         public async Task<List<Choice> >GetChoicesByQuestionId(int QuestionID)
         {
             var Choices=await _context.Choices.Where(ch=>ch.QuestionId==QuestionID).ToListAsync();
