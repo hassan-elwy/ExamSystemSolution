@@ -15,7 +15,7 @@ using IAuthenticationService = ExamSystemBLL.Services.Interfaces.IAuthentication
 
 namespace ExamSystemPL.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/auth")]
     [ApiController]
     public class AuthenticationController : ApiBaseController
     {
@@ -26,8 +26,8 @@ namespace ExamSystemPL.Controllers
             _authenticationService=authenticationService;
         }
 
-        [HttpPost("Login")]
-        public async Task<ActionResult<UserDTO>> Login(LoginDTO LoginDto)
+        [HttpPost("login")]
+        public async Task<ActionResult<LoginResponeDto>> Login(LoginDTO LoginDto)
         {
             var result =await _authenticationService.LoginAsync(LoginDto);   
 
@@ -37,7 +37,7 @@ namespace ExamSystemPL.Controllers
 
         }
 
-        [HttpPost("Register")]
+        [HttpPost("register")]
 
         public async Task<ActionResult<UserDTO>> Register(RegisterDTO registerDTO)
         {

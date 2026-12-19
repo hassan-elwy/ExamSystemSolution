@@ -32,14 +32,14 @@ namespace ExamSystemBLL.Services.Classes
 
         }
 
-        public async Task<UserDTO?> LoginAsync (LoginDTO loginData)
+        public async Task<LoginResponeDto?> LoginAsync (LoginDTO loginData)
         {
             try
             {
 
             loginData.Email=loginData.Email.Trim().ToLower();
             var user= await _userManager.FindByEmailAsync(loginData.Email);
-            
+            var DomainUser =await _uof.GetReposatory<User>().GetById(user.AppId);
             if(user is null)
             { return null; }
 
@@ -49,7 +49,7 @@ namespace ExamSystemBLL.Services.Classes
             if (!IsPasswordValid)
             { return null; }
 
-            return new UserDTO() { Email = loginData.Email, Token = CreateToken(user)};
+            return new LoginResponeDto() { email= loginData.Email, token= CreateToken(user),firstName=DomainUser.FirstName,lastName=DomainUser.LastName,role = "Admin" };
             
             }
             catch(Exception ex) { Console.WriteLine(ex);return null; }

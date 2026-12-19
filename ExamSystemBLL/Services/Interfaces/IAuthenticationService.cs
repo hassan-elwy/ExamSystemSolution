@@ -10,6 +10,7 @@ namespace ExamSystemBLL.Services.Interfaces
     public interface IAuthenticationService
     {
         public  Task<UserDTO?> RegisterAsync(RegisterDTO registerData);
-        public Task<UserDTO?> LoginAsync(LoginDTO loginData);
+        public Task<LoginResponeDto?> LoginAsync(LoginDTO loginData);
+
     }
 }

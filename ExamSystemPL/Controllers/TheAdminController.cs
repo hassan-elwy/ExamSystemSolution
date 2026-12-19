@@ -75,7 +75,7 @@ namespace ExamSystemPL.Controllers
         }
 
         [Authorize]
-        [HttpPost("CreateExam")]
+        [HttpPost("exams")]
 
         public async Task<ActionResult<String>> CreateExam(CreatedExamDto createdExamDto)
         {
