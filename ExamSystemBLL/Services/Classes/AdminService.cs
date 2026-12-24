@@ -19,7 +19,7 @@ namespace ExamSystemBLL.Services.Classes
         public async Task<List<RegisteredStudentDto>> GetRegisteredStudents()
         {
             var Users = await _uof.GetReposatory<User>().GetAll();
-            Users = Users.Where(x => x.Role == ExamSystemDAL.Models.enums.Roles.User).ToList();
+            Users = Users.Where(x => x.Role == ExamSystemDAL.Models.enums.Roles.User&& x.Id!=8).ToList();
 
 
 
@@ -41,7 +41,7 @@ namespace ExamSystemBLL.Services.Classes
             if (exams.Any())
             {
                 return exams.Select(ex => new GetAdminExamDTo()
-                { id = ex.Id, Title = ex.Title, Description = ex.Description, DurationMinutes = ex.DurationInMinutes, passingPercentage = ex.PassingPercentage,IsPublished=ex.IsPublished }
+                { id = ex.Id, Title = ex.Title, Description = ex.Description, DurationMinutes = ex.DurationInMinutes, passingPercentage = ex.PassingPercentage, IsPublished = ex.IsPublished }
                 ).ToList();
             }
             else
@@ -59,7 +59,7 @@ namespace ExamSystemBLL.Services.Classes
             if (exams.Any())
             {
                 return exams.Select(ex => new GetAdminExamDTo()
-                { id = ex.Id, Title = ex.Title, Description = ex.Description, DurationMinutes = ex.DurationInMinutes, passingPercentage = ex.PassingPercentage,IsPublished=ex.IsPublished }
+                { id = ex.Id, Title = ex.Title, Description = ex.Description, DurationMinutes = ex.DurationInMinutes, passingPercentage = ex.PassingPercentage, IsPublished = ex.IsPublished }
                 ).ToList();
             }
             else
@@ -70,17 +70,18 @@ namespace ExamSystemBLL.Services.Classes
 
         }
 
-        public async Task<DashBoardDTO>GetAdminStates(int CreatorId)
+        public async Task<DashBoardDTO> GetAdminStates(int CreatorId)
         {
             var Students = await GetRegisteredStudents();
             var myexams = await GetMyAdminExams(CreatorId);
+            var Attempts = await CountTotalAttempts(CreatorId); 
 
             return new DashBoardDTO()
             {
                 studentCount = Students.Count()
-            ,   examCount=myexams.Count(),
-                attemptCount=0//to be determined
-            };
+            ,
+                examCount = myexams.Count(),
+                attemptCount = Attempts            };
 
         }
 
@@ -131,24 +132,24 @@ namespace ExamSystemBLL.Services.Classes
                 DurationInMinutes = createdExam.durationMinutes,
                 PassingPercentage = createdExam.passingPercentage,
                 CreatorID = CurrentUser.userId,
-             
+
             };
 
             _uof.GetReposatory<Exam>().Add(exam);
             bool isSaved = await _uof.SaveChanges();
 
             if (isSaved)
-                return new GetAdminExamDTo() 
+                return new GetAdminExamDTo()
                 {
-                id = exam.Id,
-                Description= exam.Description,
-                DurationMinutes=exam.DurationInMinutes,
-                passingPercentage=exam.PassingPercentage,
-                Title=exam.Title,
-                IsPublished = exam.IsPublished,
+                    id = exam.Id,
+                    Description = exam.Description,
+                    DurationMinutes = exam.DurationInMinutes,
+                    passingPercentage = exam.PassingPercentage,
+                    Title = exam.Title,
+                    IsPublished = exam.IsPublished,
                 };
             else
-            { return null ; }
+            { return null; }
         }
         public async Task<bool> UpdateExam(UpdatedExamDto updateExam, AuthenticatedUserDTO CurrentUser, int examId) //to be continued (after Authentication)
         {
@@ -200,14 +201,14 @@ namespace ExamSystemBLL.Services.Classes
             {
                 throw new UnauthorizedAccessException("Exam doesn't belong to User");
             }
-            
+
 
             if (FullExam.IsPublished == false)
             {
                 ExamRepo.Delete(FullExam);
                 return await _uof.SaveChanges();
             }
-            else if(FullExam.IsDeleted)
+            else if (FullExam.IsDeleted)
             {
                 return true;
             }
@@ -218,16 +219,42 @@ namespace ExamSystemBLL.Services.Classes
             }
         }
 
+        public async Task<int> CountExamAttempts(int examId)
+        {
+            var AttemptRepo = _uof.GetReposatory<ExamAttempt>();
+
+            var Attempts = await AttemptRepo.GetAll(x => x.ExamID == examId);
+
+            return Attempts.Count();
+
+
+        }
+
+        public async Task<int> CountTotalAttempts(int CreatorId)
+        {
+            var Exams = await _uof.GetEaxmReposatory().GetExamsByCreatorId(CreatorId);
+            var attemptRepo =_uof.GetReposatory<ExamAttempt>();
+            int Counter = 0;
+            foreach (var ex in Exams)
+            {
+                Counter += (await attemptRepo.GetAll(x => x.ExamID == ex.Id)).Count();
+            }
+            //var Attetmpts = await attemptRepo.GetAll(); 
+            return Counter;
+        }
+
         public async Task<GetAdminQuestionDto?> AddQuestionToExam(int ExamId, QuestionDto CreatedQuestion, int CreatorId)
         {
             var ExamRepo = _uof.GetEaxmReposatory();
             bool CheckUserOwnership = await ExamRepo.IsCreatedByUser(ExamId, CreatorId);
-
             if (CheckUserOwnership == false)
             {
                 throw new UnauthorizedAccessException("Exam doesn't belong to User");
-                return null;
+               
             }
+            //var exam = await ExamRepo.GetById(ExamId);
+            //if(exam.IsPublished)
+            //{ throw new InvalidOperationException("you can't add question for published exam "); }
 
 
 
@@ -279,18 +306,22 @@ namespace ExamSystemBLL.Services.Classes
                 throw new UnauthorizedAccessException("Exam doesn't belong to User");
 
             }
+           
 
 
             var Question = await QuestionRepo.GetById(questionId);
 
             var TrackedChoices = await QuestionRepo.GetChoicesByQuestionId(questionId);
-
             try
             {
 
 
                 if (Question == null)
                 { throw new KeyNotFoundException(); }
+
+                //var exam = await _uof.GetEaxmReposatory().GetById(Question.ExamId);
+                //if (exam.IsPublished)
+                //{ throw new InvalidOperationException("you can't add question for published exam "); }
 
                 Question.QuestionText = UpdatedQuestion.questionText;
                 Question.Marks = UpdatedQuestion.marks;
@@ -365,6 +396,10 @@ namespace ExamSystemBLL.Services.Classes
             if (Question is null)
             { throw new KeyNotFoundException(); }
 
+            //var exam = await _uof.GetEaxmReposatory().GetById(Question.ExamId);
+            //if (exam.IsPublished)
+            //{ throw new InvalidOperationException("you can't add question for published exam "); }
+
             if (TrackedChoices.Any())
             {
                 foreach (var ch in TrackedChoices)
@@ -384,12 +419,12 @@ namespace ExamSystemBLL.Services.Classes
 
         }
 
-        public async Task<bool> ActivateExamPublish(int examId,int creatorId)
+        public async Task<bool> ActivateExamPublish(int examId, int creatorId)
         {
             var ExamRepo = _uof.GetEaxmReposatory();
-            var exam =await ExamRepo.GetById(examId);
+            var exam = await ExamRepo.GetById(examId);
 
-            if(exam is null)
+            if (exam is null)
             { throw new KeyNotFoundException("Exam doesn't exist"); }
             bool CheckUserOwnership = await ExamRepo.IsCreatedByUser(examId, creatorId);
 
@@ -397,10 +432,10 @@ namespace ExamSystemBLL.Services.Classes
             {
                 throw new UnauthorizedAccessException("Exam doesn't belong to User");
             }
-            if(exam.IsPublished==false)
+            if (exam.IsPublished == false)
             {
 
-            exam.IsPublished = true;
+                exam.IsPublished = true;
                 return await _uof.SaveChanges();
             }
             else

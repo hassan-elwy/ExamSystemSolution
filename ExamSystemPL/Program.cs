@@ -12,6 +12,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
+using System.Security.Claims;
 using System.Text;
 
 namespace ExamSystemPL
@@ -75,6 +76,11 @@ namespace ExamSystemPL
                       }
                   };
               });
+            builder.Services.AddAuthorization(o =>
+            {
+                o.AddPolicy("Adminstration", p =>
+                    p.RequireClaim(ClaimTypes.Role,"Admin" ));
+            });
             builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
             builder.Services.AddScoped<IAdminService, AdminService>();
             builder.Services.AddScoped<IStudentServices,StudentServices>(); 

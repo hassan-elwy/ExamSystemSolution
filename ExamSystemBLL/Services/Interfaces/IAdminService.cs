@@ -23,6 +23,8 @@ namespace ExamSystemBLL.Services.Interfaces
         public Task<bool> UpdateExam(UpdatedExamDto updateExam, AuthenticatedUserDTO CurrentUser, int examId);
 
         public Task<bool> DeleteExam(int examId, AuthenticatedUserDTO CurrentUser);
+        public Task<int> CountExamAttempts(int examId);
+        public Task<int> CountTotalAttempts(int CreatorId);
 
         public Task<GetAdminQuestionDto?> AddQuestionToExam(int ExamId, QuestionDto CreatedQuestion, int CreatorId);
         public Task<bool> UpdateQuestion(int questionId, QuestionDto UpdatedQuestion, int CreatorId);

@@ -22,13 +22,25 @@ namespace ExamSystemDAL.Reposatory.Classes
             _context = dbContext;
             
         }
-
+        public  int CountQuestions(int examId)
+        {
+            return  _context.Questions.Where(q => q.ExamId == examId).Count();
+        }
         public async Task<List<Exam>> GetPublishedExams()
         {
             var PublisedExam= await _context.Exams.Where(ex => ex.IsPublished == true).ToListAsync();
             if(PublisedExam.Any())
             { return PublisedExam; }
             else { return new(); }
+        }
+
+        public async Task<Exam?> GetPastPublishedExambyId(int examID)
+        {
+            var PublisedExam = await _context.Exams.Where(ex => ex.IsPublished == true).IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == examID);
+
+            if (PublisedExam is not null)
+            { return PublisedExam; }
+            else { return null; }
         }
         public async Task<Exam?> GetPublishedExambyId(int examID)
         {

@@ -44,13 +44,18 @@ namespace ExamSystemPL.Controllers
 
         }
 
-        [Authorize]
+        [Authorize(policy: "Adminstration")]
         [HttpGet("exams")]
         public async Task<ActionResult<GetAdminExamDTo>> GetMyExam()
         {
             var CurrentUser = await GetAuthenticatedUserAsync();
 
             var examList = await _adminService.GetMyAdminExams(CurrentUser.userId);
+            foreach (var exam in examList)
+            {
+                exam.attemptCount = await _adminService.CountExamAttempts(exam.id);
+                exam.QuestionCount = (await _adminService.GetExamQuestions(exam.id)).Count();
+            }
 
             if (examList is not null && examList.Any())
             { return Ok(examList); }
@@ -58,7 +63,8 @@ namespace ExamSystemPL.Controllers
             { return BadRequest("No exams exist"); }
 
         }
-        [Authorize]
+
+        [Authorize(policy: "Adminstration")]
         [HttpGet("dashboard")]
         public async Task<ActionResult<DashBoardDTO>> GetMyStates()
         {
@@ -80,6 +86,7 @@ namespace ExamSystemPL.Controllers
         }
 
 
+        [Authorize(policy: "Adminstration")]
         [HttpGet]
         [Route("exams/{examid}/questions")]
 
@@ -94,7 +101,7 @@ namespace ExamSystemPL.Controllers
 
         }
 
-        [Authorize]
+        [Authorize(policy: "Adminstration")]
         [HttpPost("exams")]
 
         public async Task<ActionResult<GetAdminExamDTo>> CreateExam(CreatedExamDto createdExamDto)
@@ -114,6 +121,8 @@ namespace ExamSystemPL.Controllers
             { return BadRequest(); }
         }
 
+
+        [Authorize(policy: "Adminstration")]
         [Authorize]
         [HttpPut("exams/{ExamId}")]
 
@@ -134,6 +143,8 @@ namespace ExamSystemPL.Controllers
             }
         }
 
+
+        [Authorize(policy: "Adminstration")]
         [Authorize]
         [HttpDelete("exams/{ExamId}")]
         public async Task<ActionResult<string>> DeleteExam(int ExamId)
@@ -160,7 +171,7 @@ namespace ExamSystemPL.Controllers
             catch (Exception ex) { return BadRequest(ex.Message); }
         }
 
-        [Authorize]
+        [Authorize(policy: "Adminstration")]
         [HttpPost()]
         [Route("exams/{examid}/questions")]
 
@@ -188,7 +199,7 @@ namespace ExamSystemPL.Controllers
         }
 
 
-        [Authorize]
+        [Authorize(policy: "Adminstration")]
         [HttpPut()]
         [Route("questions/{questionId}")]
         public async Task<ActionResult<QuestionDto>> UpdateExamQuestion(int questionId, QuestionDto updatedQuestionDto)
@@ -214,7 +225,7 @@ namespace ExamSystemPL.Controllers
 
         }
 
-        [Authorize]
+        [Authorize(policy: "Adminstration")]
         [HttpDelete()]
         [Route("questions/{questionId}")]
 
@@ -238,7 +249,8 @@ namespace ExamSystemPL.Controllers
             }
             catch (Exception ex) { return BadRequest(ex); }
         }
-        [Authorize]
+
+        [Authorize(policy: "Adminstration")]
         [HttpPatch()]
         [Route("exams/{examid}/publish")]
 

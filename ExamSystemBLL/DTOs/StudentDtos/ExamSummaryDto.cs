@@ -13,6 +13,7 @@ namespace ExamSystemBLL.DTOs.StudentDtos
         public string? Description { get; set; }
 
         public int durationMinutes { get; set; }
+        public int questionCount { get; set; }
 
         public decimal passingPercentage { get; set; }
 

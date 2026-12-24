@@ -115,6 +115,7 @@ namespace ExamSystemBLL.Services.Classes
                 new Claim(JwtRegisteredClaimNames.Email,user.Email!),
                 new Claim(JwtRegisteredClaimNames.Name,user.Email!),
                 new Claim(JwtRegisteredClaimNames.NameId,user.AppId.ToString()),
+                new Claim(ClaimTypes.Role, user.AppRole.ToString())
             };
 
 

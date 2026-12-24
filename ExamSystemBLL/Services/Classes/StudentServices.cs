@@ -18,8 +18,8 @@ namespace ExamSystemBLL.Services.Classes
 
         public async Task<List<ExamSummaryDto>> GetPublishedExams()
         {
-
-            var exams = await _uof.GetEaxmReposatory().GetPublishedExams();
+            var examRepo = _uof.GetEaxmReposatory();
+            var exams = await examRepo.GetPublishedExams();
 
             if (exams.Any())
             {
@@ -30,7 +30,9 @@ namespace ExamSystemBLL.Services.Classes
                     Description = ex.Description,
                     durationMinutes = ex.DurationInMinutes,
                     passingPercentage = ex.PassingPercentage,
-                    totalMarks = _uof.GetEaxmReposatory().GetExamTotalMarks(ex.Id) ?? throw new InvalidDataException()
+                    questionCount= examRepo.CountQuestions(ex.Id),
+                    totalMarks = examRepo.GetExamTotalMarks(ex.Id) ?? throw new InvalidDataException()
+                    
                 }
                 ).ToList();
             }
@@ -44,8 +46,8 @@ namespace ExamSystemBLL.Services.Classes
 
         public async Task<ExamSummaryDto?> GetPublishedExamsById(int examId)
         {
-
-            var exam = await _uof.GetEaxmReposatory().GetPublishedExambyId(examId);
+            var examRepo = _uof.GetEaxmReposatory();
+            var exam = await examRepo.GetPublishedExambyId(examId);
 
             if (exam is not null)
             {
@@ -56,7 +58,8 @@ namespace ExamSystemBLL.Services.Classes
                     Description = exam.Description,
                     durationMinutes = exam.DurationInMinutes,
                     passingPercentage = exam.PassingPercentage,
-                    totalMarks = _uof.GetEaxmReposatory().GetExamTotalMarks(exam.Id) ?? throw new InvalidDataException()
+                    questionCount = examRepo.CountQuestions(exam.Id),
+                    totalMarks = examRepo.GetExamTotalMarks(exam.Id) ?? throw new InvalidDataException()
                 };
             }
             else
@@ -232,7 +235,7 @@ namespace ExamSystemBLL.Services.Classes
             Exam? exam;
             foreach (var at in Attempts)
             {
-                exam = await _uof.GetEaxmReposatory().GetById(at.ExamID);
+                exam = await _uof.GetEaxmReposatory().GetPastPublishedExambyId(at.ExamID);
 
                 Results.Add(new()
                 {
@@ -243,7 +246,7 @@ namespace ExamSystemBLL.Services.Classes
                     AttemptId = at.Id,
                     endTime = at.EndedAt.ToString(),
                     ExamId = at.ExamID,
-                    ExamTitle = exam!.Title,
+                    ExamTitle = exam!.Title ,
                     IsPassed = at.Percentage >= exam.PassingPercentage,
                     Percentage = at.Percentage,
                     TotalMarks = at.TotalMarks

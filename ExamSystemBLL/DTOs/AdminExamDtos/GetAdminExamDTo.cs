@@ -17,5 +17,9 @@ namespace ExamSystemBLL.DTOs.AdminExamDtos
         public decimal passingPercentage { get; set; }
 
         public bool IsPublished { get; set; }
+
+        public int attemptCount { get; set; }
+
+        public int QuestionCount { get; set; }
     }
 }
