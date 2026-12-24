@@ -9,6 +9,6 @@ namespace ExamSystemBLL.DTOs.StudentDtos
     public class SavedAnswerDto
     {
         public int questionId { get; set; }
-        public int? SelectedChoiceId { get; set; }
+        public int? selectedChoiceId { get; set; }
     }
 }

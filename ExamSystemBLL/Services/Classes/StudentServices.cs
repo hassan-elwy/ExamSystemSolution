@@ -25,10 +25,10 @@ namespace ExamSystemBLL.Services.Classes
             {
                 return exams.Select(ex => new ExamSummaryDto()
                 {
-                    examid = ex.Id,
+                    id = ex.Id,
                     Title = ex.Title,
                     Description = ex.Description,
-                    DurationInMinutes = ex.DurationInMinutes,
+                    durationMinutes = ex.DurationInMinutes,
                     passingPercentage = ex.PassingPercentage,
                     totalMarks = _uof.GetEaxmReposatory().GetExamTotalMarks(ex.Id) ?? throw new InvalidDataException()
                 }
@@ -51,10 +51,10 @@ namespace ExamSystemBLL.Services.Classes
             {
                 return new ExamSummaryDto()
                 {
-                    examid = exam.Id,
+                    id = exam.Id,
                     Title = exam.Title,
                     Description = exam.Description,
-                    DurationInMinutes = exam.DurationInMinutes,
+                    durationMinutes = exam.DurationInMinutes,
                     passingPercentage = exam.PassingPercentage,
                     totalMarks = _uof.GetEaxmReposatory().GetExamTotalMarks(exam.Id) ?? throw new InvalidDataException()
                 };
@@ -84,31 +84,27 @@ namespace ExamSystemBLL.Services.Classes
             { throw new InvalidOperationException("can't start attempt on unpublished exam"); }
 
             ExamAttempt examAttempt;
-            var existing = await ExamAttemptRepo.GetAll(x => x.UserID == StudentId && x.ExamID == examId);
+            var existing = await ExamAttemptRepo.GetAll(x => x.UserID == StudentId && x.ExamID == examId&& x.Status == "OnGoing");
             if (existing.Any())
             {
-
-                if (existing.Any(a => a.Status != "OnGoing"))
-                { throw new InvalidOperationException("User already completed this exam."); }
-
-                examAttempt = existing.SingleOrDefault(a => a.Status == "OnGoing")!;
+                examAttempt = existing.SingleOrDefault()!;
 
                 return new AttemptSessionDto()
                 {
-                    attemptID = examAttempt.Id,
+                    attemptId = examAttempt.Id,
                     examId = Fullexam.Id,
                     examTitle = Fullexam.Title,
-                    DurationInMinutes = Fullexam.DurationInMinutes,
-                    attemptQuestions = Fullexam.Questions.
+                    durationMinutes = Fullexam.DurationInMinutes,
+                    questions = Fullexam.Questions.
                     Select(q => new AttemptQuestionDto()
                     {
                         marks = q.Marks,
-                        QuestionId = q.Id,
+                        id = q.Id,
                         questionText = q.QuestionText,
-                        Choices = q.Choices.
+                        choices = q.Choices.
                         Select(ch => new AttemptChoiceDto()
                         {
-                            ChoiceText = ch.ChoiceText,
+                            choiceText = ch.ChoiceText,
                             id = ch.Id
                         }).ToList()
 
@@ -133,20 +129,20 @@ namespace ExamSystemBLL.Services.Classes
             {
                 return new AttemptSessionDto()
                 {
-                    attemptID = examAttempt.Id,
+                    attemptId = examAttempt.Id,
                     examId = Fullexam.Id,
                     examTitle = Fullexam.Title,
-                    DurationInMinutes = Fullexam.DurationInMinutes,
-                    attemptQuestions = Fullexam.Questions.
+                    durationMinutes = Fullexam.DurationInMinutes,
+                    questions = Fullexam.Questions.
                     Select(q => new AttemptQuestionDto()
                     {
                         marks = q.Marks,
-                        QuestionId = q.Id,
+                        id = q.Id,
                         questionText = q.QuestionText,
-                        Choices = q.Choices.
+                        choices = q.Choices.
                         Select(ch => new AttemptChoiceDto()
                         {
-                            ChoiceText = ch.ChoiceText,
+                            choiceText = ch.ChoiceText,
                             id = ch.Id
                         }).ToList()
 
@@ -190,7 +186,7 @@ namespace ExamSystemBLL.Services.Classes
                 if (!questions.TryGetValue(ans.questionId, out var question))
                     throw new InvalidOperationException($"Question {ans.questionId} isn't in this exam");
 
-                if (ans.SelectedChoiceId is not int choiceId)
+                if (ans.selectedChoiceId is not int choiceId)
                     continue;                                   // unanswered counts as wrong
 
                 var choice = question.Choices.FirstOrDefault(c => c.Id == choiceId)

@@ -10,6 +10,6 @@ namespace ExamSystemBLL.DTOs.StudentDtos
     {
 
         public int id { get; set; }
-        public string ChoiceText { get; set; } = null!;
+        public string choiceText { get; set; } = null!;
     }
 }

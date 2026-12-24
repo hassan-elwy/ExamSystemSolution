@@ -9,12 +9,12 @@ namespace ExamSystemBLL.DTOs.StudentDtos
 {
     public class AttemptQuestionDto
     {
-        public int QuestionId { get; set; }
+        public int id { get; set; }
 
         public string questionText { get; set; } = null!;
         public decimal marks { get; set; }
 
-        public List<AttemptChoiceDto> Choices { get; set; } = new List<AttemptChoiceDto>();
+        public List<AttemptChoiceDto> choices { get; set; } = new List<AttemptChoiceDto>();
 
     }
 }

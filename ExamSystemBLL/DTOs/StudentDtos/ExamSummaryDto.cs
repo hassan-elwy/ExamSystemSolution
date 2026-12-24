@@ -8,11 +8,11 @@ namespace ExamSystemBLL.DTOs.StudentDtos
 {
     public class ExamSummaryDto
     {
-        public int examid { get; set; }
+        public int id { get; set; }
         public string Title { get; set; } = null!;
         public string? Description { get; set; }
 
-        public int DurationInMinutes { get; set; }
+        public int durationMinutes { get; set; }
 
         public decimal passingPercentage { get; set; }
 

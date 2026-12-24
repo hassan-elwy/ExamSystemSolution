@@ -37,7 +37,7 @@ namespace ExamSystemPL.Controllers
 
         }
 
-        [HttpGet("Get")]
+        [HttpGet("{examId}")]
         
         public async Task<ActionResult<ExamSummaryDto>> GetExamSummary(int examId)
         {

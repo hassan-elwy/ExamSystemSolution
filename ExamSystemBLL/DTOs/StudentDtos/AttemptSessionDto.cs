@@ -8,15 +8,15 @@ namespace ExamSystemBLL.DTOs.StudentDtos
 {
     public class AttemptSessionDto
     {
-        public int attemptID { get; set; }
+        public int attemptId { get; set; }
         public int examId { get; set; }
         public string examTitle { get; set; }
-        public int DurationInMinutes { get; set; }
+        public int durationMinutes { get; set; }
 
-        public int RemainingSeconds { get { return DurationInMinutes * 60; } }
+        public int remainingSeconds { get { return durationMinutes * 60; } }
 
-        public List<AttemptQuestionDto> attemptQuestions { get; set; } = new List<AttemptQuestionDto>();
+        public List<AttemptQuestionDto> questions { get; set; } = new List<AttemptQuestionDto>();
 
-        public List<SavedAnswerDto> SavedAnswers { get; set; }= new List<SavedAnswerDto>();
+        public List<SavedAnswerDto> savedAnswers { get; set; }= new List<SavedAnswerDto>();
     }
 }

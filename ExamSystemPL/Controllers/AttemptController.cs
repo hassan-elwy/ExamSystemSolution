@@ -2,10 +2,11 @@
 using ExamSystemBLL.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json.Serialization;
 
 namespace ExamSystemPL.Controllers
 {
-    [Route("api/Attempt")]
+    [Route("api/attempts")]
     [ApiController]
     public class AttemptController : ApiBaseController
     {
@@ -17,10 +18,11 @@ namespace ExamSystemPL.Controllers
         }
 
         [Authorize]
-        [HttpPost("Start")]
+        [HttpPost("start")]
 
-        public async Task<ActionResult<AttemptSessionDto>> StartAttemptSession(int examid)
+        public async Task<ActionResult<AttemptSessionDto>> StartAttemptSession(StartExamDto startExamDto)//just to obtain id
         {
+            int examId = startExamDto.ExamId;
             var currentUser = await GetAuthenticatedUserAsync();
             if (currentUser is null)
             {
@@ -30,7 +32,7 @@ namespace ExamSystemPL.Controllers
             {
 
 
-                var attemptSession = await _studentServices.StartAttemptSession(examid, currentUser.userId);
+                var attemptSession = await _studentServices.StartAttemptSession(examId, currentUser.userId);
 
                 if (attemptSession is not null)
                 {
@@ -45,9 +47,9 @@ namespace ExamSystemPL.Controllers
         }
 
         [Authorize]
-        [HttpPost("submit")]
-
-        public async Task<ActionResult<AttemptResultDto>> SubmitExam(int attemptId, List<SavedAnswerDto> userAnswers)
+        [HttpPost()]
+        [Route("{attemptId}/submit")]
+        public async Task<ActionResult<AttemptResultDto>> SubmitExam([FromRoute] int attemptId, [FromBody] SubmitAnswersDto UserSubmission)
         {
             var currentUser = await GetAuthenticatedUserAsync();
             if (currentUser is null)
@@ -57,7 +59,7 @@ namespace ExamSystemPL.Controllers
 
             try
             {
-            var ExamResult = await _studentServices.SubmitAttempt(attemptId, currentUser.userId, userAnswers);
+            var ExamResult = await _studentServices.SubmitAttempt(attemptId, currentUser.userId, UserSubmission.answers);
             
 
             if(ExamResult is not null)

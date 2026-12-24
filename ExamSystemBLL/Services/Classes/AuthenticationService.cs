@@ -46,7 +46,7 @@ namespace ExamSystemBLL.Services.Classes
 
 
                 if(CheckAdmin(loginData))
-                return new LoginResponeDto() { email = loginData.Email, token = CreateToken(user), firstName = DomainUser.FirstName, lastName = DomainUser.LastName, role = "Admin" };                
+                    return new LoginResponeDto() { email = loginData.Email, token = CreateToken(user), firstName = DomainUser.FirstName, lastName = DomainUser.LastName, role = "Admin" };                
                 else
                     return new LoginResponeDto() { email = loginData.Email, token = CreateToken(user), firstName = DomainUser.FirstName, lastName = DomainUser.LastName, role = "Student" };
 
