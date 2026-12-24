@@ -29,11 +29,14 @@ namespace ExamSystemPL.Controllers
         [HttpPost("login")]
         public async Task<ActionResult<LoginResponeDto>> Login(LoginDTO LoginDto)
         {
+
+
             var result =await _authenticationService.LoginAsync(LoginDto);   
 
             if(result !=null)
             { return Ok(result); }
             else { return NotFound(); }
+
 
         }
 

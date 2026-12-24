@@ -11,7 +11,7 @@ namespace ExamSystemBLL.DTOs.AdminExamDtos
         public string Title { get; set; } = null!;
        public string? Description { get; set; }
 
-        public int DurationInMinutes { get; set; }
+        public int durationMinutes { get; set; }
 
         public decimal passingPercentage { get; set; }
     }

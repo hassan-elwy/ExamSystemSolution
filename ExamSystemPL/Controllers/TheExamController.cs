@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExamSystemPL.Controllers
 {
-    [Route("api/exam")]
+    [Route("api/exams")]
     [ApiController]
     public class TheExamController : ApiBaseController
     {
@@ -15,7 +15,7 @@ namespace ExamSystemPL.Controllers
             this._studentServices = studentServices;
         }
 
-        [HttpGet("list")]
+        [HttpGet()]
         public async Task<ActionResult<ExamSummaryDto>> GetExamSummaries()
         {
             try

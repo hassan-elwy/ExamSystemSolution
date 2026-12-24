@@ -15,10 +15,11 @@ namespace ExamSystemBLL.Services.Interfaces
         public Task<List<GetAdminExamDTo>> GetAdminExams();//(we get all exams,we will need to specify according to Creator after auth)
         public Task<List<GetAdminExamDTo>> GetMyAdminExams(int CreatorId);//(we get all exams,we will need to specify according to Creator after auth)
 
+        public Task<DashBoardDTO> GetAdminStates(int CreatorId);
 
         public Task<List<GetAdminQuestionDto>> GetExamQuestions(int examId);
 
-        public Task<bool> CreateExam(CreatedExamDto createdExam, AuthenticatedUserDTO CurrentUser); //to be continued (after Authentication) -> fixed
+        public Task<GetAdminExamDTo?> CreateExam(CreatedExamDto createdExam, AuthenticatedUserDTO CurrentUser); //to be continued (after Authentication) //to be continued (after Authentication) -> fixed
         public Task<bool> UpdateExam(UpdatedExamDto updateExam, AuthenticatedUserDTO CurrentUser, int examId);
 
         public Task<bool> DeleteExam(int examId, AuthenticatedUserDTO CurrentUser);

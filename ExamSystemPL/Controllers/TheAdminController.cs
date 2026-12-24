@@ -2,9 +2,9 @@
 using ExamSystemBLL.DTOs.AdminExamDtos;
 using ExamSystemBLL.DTOs.IdentityDtos.UserDtos;
 using ExamSystemBLL.Services.Interfaces;
-using ExamSystemDAL.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+
 
 namespace ExamSystemPL.Controllers
 {
@@ -45,8 +45,7 @@ namespace ExamSystemPL.Controllers
         }
 
         [Authorize]
-        [HttpGet]
-        [Route("GetMyExams")]
+        [HttpGet("exams")]
         public async Task<ActionResult<GetAdminExamDTo>> GetMyExam()
         {
             var CurrentUser = await GetAuthenticatedUserAsync();
@@ -59,9 +58,30 @@ namespace ExamSystemPL.Controllers
             { return BadRequest("No exams exist"); }
 
         }
+        [Authorize]
+        [HttpGet("dashboard")]
+        public async Task<ActionResult<DashBoardDTO>> GetMyStates()
+        {
+            try
+            {
+
+                var CurrentUser = await GetAuthenticatedUserAsync();
+
+                var states = await _adminService.GetAdminStates(CurrentUser.userId);
+
+                if (states is not null)
+                { return Ok(states); }
+                else
+                { return BadRequest("No states exist"); }
+
+            }
+            catch (Exception ex) { return BadRequest(ex.Message); }
+
+        }
+
 
         [HttpGet]
-        [Route("questions")]
+        [Route("exams/{examid}/questions")]
 
         public async Task<ActionResult<GetAdminQuestionDto>> GetExamQuestion(int examId)
         {
@@ -70,31 +90,32 @@ namespace ExamSystemPL.Controllers
             if (QuestionList is not null && QuestionList.Any())
             { return Ok(QuestionList); }
             else
-            { return BadRequest("No question exist"); }
+            { return Ok(QuestionList); }//no question exist --wasBA
 
         }
 
         [Authorize]
         [HttpPost("exams")]
 
-        public async Task<ActionResult<String>> CreateExam(CreatedExamDto createdExamDto)
+        public async Task<ActionResult<GetAdminExamDTo>> CreateExam(CreatedExamDto createdExamDto)
         {
             AuthenticatedUserDTO? CurrentUser = await GetAuthenticatedUserAsync();
+          
 
             if (CurrentUser is null)
             {
                 return NotFound("no creator-currentUser found");
             }
-            var isCreated = await _adminService.CreateExam(createdExamDto, CurrentUser!);
+            var ExamResult = await _adminService.CreateExam(createdExamDto, CurrentUser!);
 
-            if (isCreated)
-            { return Ok("Exam Created"); }
+            if (ExamResult is not null)
+            { return Ok(ExamResult); }
             else
-            { return BadRequest("Exam Not Created"); }
+            { return BadRequest(); }
         }
 
         [Authorize]
-        [HttpPut("UpdateExam")]
+        [HttpPut("exams/{ExamId}")]
 
         public async Task<ActionResult<string>> UpdateExam(UpdatedExamDto updatedExamDto, int ExamId)
         {
@@ -106,15 +127,15 @@ namespace ExamSystemPL.Controllers
             var isUdpated = await _adminService.UpdateExam(updatedExamDto, CurrentUser, ExamId);
 
             if (isUdpated)
-            { return Ok("Exam Updated"); }
+            { return Ok(); }
             else
             {
-                return BadRequest("Exam not created");
+                return BadRequest("Exam not updated");
             }
         }
 
         [Authorize]
-        [HttpDelete("DeleteExam")]
+        [HttpDelete("exams/{ExamId}")]
         public async Task<ActionResult<string>> DeleteExam(int ExamId)
         {
             try
@@ -129,17 +150,19 @@ namespace ExamSystemPL.Controllers
                 var IsDeleted = await _adminService.DeleteExam(ExamId, CurrentUser);
 
                 if (IsDeleted)
-                { return Ok("Exam Deleted"); }
+                { return Ok(); }
                 else
                 {
                     return BadRequest("Exam not Deleted");
                 }
 
-            }catch(Exception ex) { return BadRequest(ex.Message); }
+            }
+            catch (Exception ex) { return BadRequest(ex.Message); }
         }
 
         [Authorize]
-        [HttpPost("CreateQuestion")]
+        [HttpPost()]
+        [Route("exams/{examid}/questions")]
 
         public async Task<ActionResult<GetAdminQuestionDto>> CreateExamQuestion(int examId, QuestionDto createdQuestionDto)
         {
@@ -166,7 +189,8 @@ namespace ExamSystemPL.Controllers
 
 
         [Authorize]
-        [HttpPut("UpdateQuestion")]
+        [HttpPut()]
+        [Route("questions/{questionId}")]
         public async Task<ActionResult<QuestionDto>> UpdateExamQuestion(int questionId, QuestionDto updatedQuestionDto)
         {
             try
@@ -191,7 +215,9 @@ namespace ExamSystemPL.Controllers
         }
 
         [Authorize]
-        [HttpDelete("DeleteQuestion")]
+        [HttpDelete()]
+        [Route("questions/{questionId}")]
+
         public async Task<ActionResult<bool>> DeleteExamQuestion(int QuestionId)
         {
             try
@@ -201,38 +227,42 @@ namespace ExamSystemPL.Controllers
                 if (Currentuser is null)
                 { return NotFound("user isn't found "); }
 
-                var IsDeleted=await _adminService.DeleteQuestion(QuestionId, Currentuser.userId);
+                var IsDeleted = await _adminService.DeleteQuestion(QuestionId, Currentuser.userId);
 
-                if(IsDeleted)
+                if (IsDeleted)
                 { return Ok(IsDeleted); }
                 else
                 { return BadRequest(IsDeleted); }
 
 
-            }catch(Exception ex) { return BadRequest(ex); }
+            }
+            catch (Exception ex) { return BadRequest(ex); }
         }
         [Authorize]
-        [HttpPatch("DeleteQuestion")]
+        [HttpPatch()]
+        [Route("exams/{examid}/publish")]
+
         public async Task<ActionResult<string>> PublishExam(int examid)
         {
             try
             {
-
                 var Currentuser = await GetAuthenticatedUserAsync();
+
                 if (Currentuser is null)
                 { return NotFound("user isn't found "); }
 
                 var IsPublished = await _adminService.ActivateExamPublish(examid, Currentuser.userId);
 
                 if (IsPublished)
-                { return Ok("Exam Published"); }
+                { return Ok(); }
                 else
                 { return BadRequest("Exam Already Published"); }
 
 
             }
             catch (Exception ex) { return BadRequest(ex); }
+
         }
-    
+
     }
 }

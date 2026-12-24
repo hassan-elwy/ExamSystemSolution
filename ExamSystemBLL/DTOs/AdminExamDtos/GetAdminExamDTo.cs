@@ -12,8 +12,10 @@ namespace ExamSystemBLL.DTOs.AdminExamDtos
         public string Title {  get; set; }
         public string? Description { get; set; }
 
-        public int DurationInMinutes {  get; set; }
+        public int DurationMinutes {  get; set; }
 
         public decimal passingPercentage { get; set; }
+
+        public bool IsPublished { get; set; }
     }
 }

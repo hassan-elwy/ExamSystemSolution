@@ -2,29 +2,23 @@
 using ExamSystemBLL.Services.Interfaces;
 using ExamSystemDAL.Models;
 using ExamSystemDAL.Models.IdentityModule;
-using ExamSystemDAL.Reposatory.Classes;
 using ExamSystemDAL.Reposatory.interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
-using System.Runtime.Intrinsics.Arm;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace ExamSystemBLL.Services.Classes
 {
-    public class AuthenticationService:IAuthenticationService
+    public class AuthenticationService : IAuthenticationService
     {
         private readonly UserManager<Appuser> _userManager;
         private readonly IConfiguration _config;
         private readonly IUnitOfWork _uof;
-        public AuthenticationService(UserManager<Appuser> userManager,IConfiguration configuration,IUnitOfWork uof)
+        public AuthenticationService(UserManager<Appuser> userManager, IConfiguration configuration, IUnitOfWork uof)
         {
             this._userManager = userManager;
             this._config = configuration;
@@ -32,27 +26,32 @@ namespace ExamSystemBLL.Services.Classes
 
         }
 
-        public async Task<LoginResponeDto?> LoginAsync (LoginDTO loginData)
+        //role determined there
+        public async Task<LoginResponeDto?> LoginAsync(LoginDTO loginData)
         {
             try
             {
 
-            loginData.Email=loginData.Email.Trim().ToLower();
-            var user= await _userManager.FindByEmailAsync(loginData.Email);
-            var DomainUser =await _uof.GetReposatory<User>().GetById(user.AppId);
-            if(user is null)
-            { return null; }
+                loginData.Email = loginData.Email.Trim().ToLower();
+                var user = await _userManager.FindByEmailAsync(loginData.Email);
+                var DomainUser = await _uof.GetReposatory<User>().GetById(user.AppId);
+                if (user is null)
+                { return null; }
 
 
-            var IsPasswordValid = await _userManager.CheckPasswordAsync(user, loginData.Password);
+                var IsPasswordValid = await _userManager.CheckPasswordAsync(user, loginData.Password);
 
-            if (!IsPasswordValid)
-            { return null; }
+                if (!IsPasswordValid)
+                { return null; }
 
-            return new LoginResponeDto() { email= loginData.Email, token= CreateToken(user),firstName=DomainUser.FirstName,lastName=DomainUser.LastName,role = "Admin" };
-            
+
+                if(CheckAdmin(loginData))
+                return new LoginResponeDto() { email = loginData.Email, token = CreateToken(user), firstName = DomainUser.FirstName, lastName = DomainUser.LastName, role = "Admin" };                
+                else
+                    return new LoginResponeDto() { email = loginData.Email, token = CreateToken(user), firstName = DomainUser.FirstName, lastName = DomainUser.LastName, role = "Student" };
+
             }
-            catch(Exception ex) { Console.WriteLine(ex);return null; }
+            catch (Exception ex) { Console.WriteLine(ex); return null; }
 
         }
         public async Task<UserDTO?> RegisterAsync(RegisterDTO registerData)
@@ -64,10 +63,10 @@ namespace ExamSystemBLL.Services.Classes
                 registerData.Email = email;
 
                 if (await _userManager.FindByEmailAsync(email) is not null)
-                    return null;                     
-                
-                domainUser =await CreateDomainUser(registerData);
-                
+                    return null;
+
+                domainUser = await CreateDomainUser(registerData);
+
                 if (domainUser is null) return null;
 
                 var identityUser = new Appuser { UserName = email, Email = email, AppId = domainUser.Id };
@@ -75,7 +74,7 @@ namespace ExamSystemBLL.Services.Classes
 
                 if (!result.Succeeded)
                 {
-                    _uof.GetReposatory<User>().Delete( domainUser);
+                    _uof.GetReposatory<User>().Delete(domainUser);
                     _uof.SaveChanges();
                     return null;
                 }
@@ -93,20 +92,20 @@ namespace ExamSystemBLL.Services.Classes
                 return null;
             }
         }
-        
+
         private async Task<User?> CreateDomainUser(RegisterDTO registerData)
         {
-            var hashBytes= SHA256.HashData(Encoding.UTF8.GetBytes(registerData.Password));
+            var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(registerData.Password));
 
             string hashPassword = Convert.ToHexString(hashBytes);
 
-            var user = new User() { FirstName = registerData.FirstName, LastName = registerData.LastName, Email = registerData.Email ,PasswordHash=hashPassword};
+            var user = new User() { FirstName = registerData.FirstName, LastName = registerData.LastName, Email = registerData.Email, PasswordHash = hashPassword };
             _uof.GetReposatory<User>().Add(user);
             bool IsCreated = await _uof.SaveChanges();
             if (IsCreated)
-            {  return user;}
+            { return user; }
             else
-            {  return null;}
+            { return null; }
         }
         private string CreateToken(Appuser user)
         {
@@ -117,13 +116,13 @@ namespace ExamSystemBLL.Services.Classes
                 new Claim(JwtRegisteredClaimNames.Name,user.Email!),
                 new Claim(JwtRegisteredClaimNames.NameId,user.AppId.ToString()),
             };
-         
+
 
             var secretKey = _config["JWTOptions:SecretKey"];
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!));
-            
+
             var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-          
+
             var Token = new JwtSecurityToken
             (
                 issuer: _config["JWTOptions:Issuer"],
@@ -134,6 +133,17 @@ namespace ExamSystemBLL.Services.Classes
             );
 
             return new JwtSecurityTokenHandler().WriteToken(Token);
+        }
+  
+        private bool CheckAdmin(LoginDTO loginData)
+        {
+            if (loginData.Email == _config.GetSection("AdminCredientials")["Email"]
+                &&loginData.Password== _config.GetSection("AdminCredientials")["Password"])
+            { return true; }
+            else
+            { return false; }
+
+
         }
     }
 }

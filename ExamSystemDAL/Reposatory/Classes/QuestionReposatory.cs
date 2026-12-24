@@ -37,7 +37,7 @@ namespace ExamSystemDAL.Reposatory.Classes
 
         public async Task<bool> IsCreatedByUser(int QuestionId,int CreatorId)
         {
-            var QuestionAndExam = await _context.Questions.Include(q => q.ExamId).FirstOrDefaultAsync(x => x.Id == QuestionId);
+            var QuestionAndExam = await _context.Questions.Include(q => q.Exam).FirstOrDefaultAsync(x => x.Id == QuestionId);
 
             if(QuestionAndExam is null)
             { return false; }

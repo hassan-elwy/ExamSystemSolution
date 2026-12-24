@@ -41,7 +41,7 @@ namespace ExamSystemBLL.Services.Classes
             if (exams.Any())
             {
                 return exams.Select(ex => new GetAdminExamDTo()
-                { id = ex.Id, Title = ex.Title, Description = ex.Description, DurationInMinutes = ex.DurationInMinutes, passingPercentage = ex.PassingPercentage }
+                { id = ex.Id, Title = ex.Title, Description = ex.Description, DurationMinutes = ex.DurationInMinutes, passingPercentage = ex.PassingPercentage,IsPublished=ex.IsPublished }
                 ).ToList();
             }
             else
@@ -59,7 +59,7 @@ namespace ExamSystemBLL.Services.Classes
             if (exams.Any())
             {
                 return exams.Select(ex => new GetAdminExamDTo()
-                { id = ex.Id, Title = ex.Title, Description = ex.Description, DurationInMinutes = ex.DurationInMinutes, passingPercentage = ex.PassingPercentage }
+                { id = ex.Id, Title = ex.Title, Description = ex.Description, DurationMinutes = ex.DurationInMinutes, passingPercentage = ex.PassingPercentage,IsPublished=ex.IsPublished }
                 ).ToList();
             }
             else
@@ -70,7 +70,19 @@ namespace ExamSystemBLL.Services.Classes
 
         }
 
+        public async Task<DashBoardDTO>GetAdminStates(int CreatorId)
+        {
+            var Students = await GetRegisteredStudents();
+            var myexams = await GetMyAdminExams(CreatorId);
 
+            return new DashBoardDTO()
+            {
+                studentCount = Students.Count()
+            ,   examCount=myexams.Count(),
+                attemptCount=0//to be determined
+            };
+
+        }
 
         public async Task<List<GetAdminQuestionDto>> GetExamQuestions(int examId)
         {
@@ -104,30 +116,39 @@ namespace ExamSystemBLL.Services.Classes
         }
 
 
-        public async Task<bool> CreateExam(CreatedExamDto createdExam, AuthenticatedUserDTO CurrentUser) //to be continued (after Authentication)
+        public async Task<GetAdminExamDTo?> CreateExam(CreatedExamDto createdExam, AuthenticatedUserDTO CurrentUser) //to be continued (after Authentication)
         {
 
             var isUserValid = await CheckUser(CurrentUser);
 
             if (!isUserValid)
-            { return false; }
+            { return null; }
 
             Exam exam = new Exam()
             {
                 Title = createdExam.Title,
                 Description = createdExam.Description,
-                DurationInMinutes = createdExam.DurationInMinutes,
+                DurationInMinutes = createdExam.durationMinutes,
                 PassingPercentage = createdExam.passingPercentage,
                 CreatorID = CurrentUser.userId,
+             
             };
 
             _uof.GetReposatory<Exam>().Add(exam);
             bool isSaved = await _uof.SaveChanges();
 
             if (isSaved)
-                return true;
+                return new GetAdminExamDTo() 
+                {
+                id = exam.Id,
+                Description= exam.Description,
+                DurationMinutes=exam.DurationInMinutes,
+                passingPercentage=exam.PassingPercentage,
+                Title=exam.Title,
+                IsPublished = exam.IsPublished,
+                };
             else
-            { return false; }
+            { return null ; }
         }
         public async Task<bool> UpdateExam(UpdatedExamDto updateExam, AuthenticatedUserDTO CurrentUser, int examId) //to be continued (after Authentication)
         {
